@@ -61,3 +61,11 @@
     # ~/.dsh/.tm/teams-plus/eltern-laden.json mit {"aus": true}, ohne Neustart.
     - id: eltern-laden
       name: '@tmielsch/dsh-teams-plus/patches/eltern-laden.mjs'
+    # Team-Roster im Systemprompt (Entwurf 2026-12-20, freigegeben vom Menschen):
+    # rendert bei jeder Anfrage Name, Rolle und Zuständigkeit der Teammitglieder —
+    # kein Status, kein Modell (beides wird per list_agents gezielt abgefragt,
+    # damit keine Statusänderung den Prompt triggert). Nicht-Team-Sitzungen und
+    # Leads ohne Mitglieder bleiben byte-identisch (Guard: teammates.length > 0,
+    # korrigiert nach Red-Team-Befund vom 2026-12-20).
+    - id: roster-im-prompt
+      name: '@tmielsch/dsh-teams-plus/patches/roster-im-prompt.mjs'
