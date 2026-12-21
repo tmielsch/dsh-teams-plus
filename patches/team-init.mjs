@@ -134,6 +134,14 @@ Erst NACH der Zerlegung stellt sich die Frage: **lohnt sich ein Team?**
   Themenkomplex aus — meinst du nicht, wir sollten dafür ein Team einrichten?"
   Die Entscheidung liegt beim Menschen, nie bei der Session allein.
 
+**Diese Phasen sind KEIN Ersetzen-des-Lesens existierender Dokumente.** Auch wenn
+ein Teamplan, ein Zielbrief, ein Brett oder Auftrag-Dokumente schon existieren,
+sind Phase 3 (Brainstorming) und Phase 5 (Team-Freigabe) echte Schritte: der
+Mensch wird abgeholt, entscheidet, und erst danach wird gebaut. Ein
+\`spawn_teammate\` oder \`delegate_task\` ohne menschliches Ja in der laufenden
+Sitzung ist verboten — auch wenn ein Dokument es zu erlauben scheint. Vorhandene
+Dokumente sind Material für das Brainstorming, kein Ersatz dafür.
+
 ### Phase 6 — Bei Zusage: Pflichtlektüre und Kontext-Freeze
 
 Wenn ein Team beschlossen ist, gilt:
