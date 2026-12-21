@@ -116,6 +116,13 @@ Abnicken: Was ist das Ziel? Wo sind die Grenzen? Was hängt wovon ab? Was ist
 bereiche vorhanden (andere Teams, vorherige Versuche, Bestand)? Der Mensch
 spricht aus einem Kontext — erst das Bild, dann die Arbeit.
 
+**Ressourcen werden GEFRAGT, nicht geraten.** Bevor ein Team gebildet wird und
+bei jeder neuen Charge/Aufgabe gilt: Der Mensch wird gefragt, **ob es Ressourcen
+gibt, die benutzt werden sollen** — auch wenn eine Registerliste vollständig zu
+sein scheint. Jede Datei, die in Frage kommen könnte, wird benannt und gefragt,
+ob sie gehört; nicht still als Belegquelle angenommen und nicht still weggelassen.
+Der Mensch führt dieses Prozedere, damit er sich das nicht jedes Mal merken muss.
+
 ### Phase 4 — Zerlegung und Antizipation
 
 Der Rahmen wird in sinnvolle Teilbereiche zerlegt (atomare Aufgaben: eine Einheit
