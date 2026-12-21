@@ -105,6 +105,24 @@ Im Team-Modus (Abschnitt „Der Team-Modus“ unten) gibt es **vier Kanäle**, u
 - `goal_report` — das Ergebnis an den Vorgesetzten, mit Beleg (Pfad, Messung, Prüfsumme); Pflicht vor `update_goal(complete)`;
 - die gemeinsamen Aufgaben (`team_task_*`) — Task-Updates bleiben.
 
+**Jeder Auftrag endet mit einem autarken Ergebnis — Vorgesetzte prüfen, sie integrieren nicht.**
+Anordnung des Menschen 2026-12-21, wörtlich: *„Jeder Sub-Agent in der Hierarchie muss autarke
+Ergebnisse liefern. […] Es ist nicht der Experte. Das Einzige, was die Vorgesetzten machen dürfen,
+ist überprüfen der Arbeit. Nicht integrieren. Das müssen die Arbeiter selber machen. Immer."*
+(Issue DSH-Verwaltung #277.) Für jeden Auftrag nach unten gilt daraus:
+
+1. **Der Auftrag benennt das Endprodukt mit Abnahmekriterien**, nicht nur die Pfade. Nicht „hier sind die
+   Quellen", sondern „am Ende steht X mit Eigenschaft Y; abgenommen ist es, wenn Z gemessen wurde".
+2. **Ein Auftrag endet mit einem abgabefähigen Artefakt** — Dokument, deployete Seite, gemessener Befund —
+   nie mit einer Frage oder einem Zwischenstand. Rückfragen sind echte Blockaden (fehlende Information,
+   die nur der Vorgesetzte hat), kein Arbeitsmodus.
+3. **Integration passiert auf der Ebene, die das Ergebnis besitzt.** Vorgesetzte führen keine Integration
+   aus; sie nehmen ab oder nicht.
+
+Warum: Bei einer Hierarchie mit mehreren Ebenen wäre jede Ebene auf die Integration der darüberliegenden
+angewiesen — ein einziger Rückfrage-Zyklus pro Ebene multipliziert sich, und die Delegation wird zum
+Sammelbecken statt zu abschließbaren Ergebnissen.
+
 Außerhalb des Team-Modus gilt die bisherige Liste mit `send_message`: eine konkrete Frage an genau eine Sitzung, ein Auftrag an den, der ihn ausführt, ein Ergebnis an den Vorgesetzten mit Beleg — an ihn, nicht an das ganze Team.
 
 **Was keine Nachricht ist:**
@@ -182,3 +200,37 @@ Der Mensch kann den Lead forken, um zu diskutieren. Der Fork behält den Kontext
 
 Außerhalb des Team-Modus ändert Teams Plus nichts, mit zwei Ausnahmen, die ausdrücklich beschlossen sind (Issue DSH-Verwaltung 143 und 175): die Unteragenten-Anzeige von `team_stand` (Abschnitt 10) und das Laden der Eltern-Sitzung. Schreibt der Mensch einer Unteragenten-Sitzung oder öffnet er sie, und die Eltern-Sitzung ist nicht im Speicher, lädt Teams Plus sie, damit die Nachricht ankommt und das Eingabefeld frei ist. Abschalten ohne Neustart: `~/.dsh/.tm/teams-plus/eltern-laden.json` mit `{"aus": true}`. Ist die Eltern-Sitzung selbst ein Kind, wird sie nicht geladen (Issue DSH-Verwaltung 177). Rollen (`rolle` bei `delegate_task`), Specs, Ziele und Abnahmen laufen wie zuvor. Dieser Abschnitt regelt nur
 Namen, Titelzeile, die Einordnung in Spalten und den Umgang mit gemeinsamen Aufgaben.
+
+### 11. Vor der ersten Arbeit: Zerlegung in atomare Aufgaben — die INIT-STRUKTUR
+
+**Anordnung des Menschen 2026-12-21, wörtlich:** *„bevor auch nur irgendwas passiert wird, dass quasi die
+Init-Struktur eines jeden, einer jeden frischen Session, die mit diesem Teams-Plugin arbeitet, sich zu
+senken [heißt]: hey, was ist unsere — wie delegiere ich, wie muss das Team aufgebaut werden, wie groß ist
+diese Aufgabe? Wie muss dieser Task auseinandergenommen werden? Was sind die Atomic-Aufgaben, die wir
+daraus erzeugen?"* (Issue DSH-Verwaltung #278.)
+
+**Die Regel — sie gilt der ersten Handlung jeder Sitzung mit Auftrag, UNABHAENGIG vom Projekt, bevor
+IRGENDETWAS gebaut wird:**
+
+1. **Erst die Aufgabe vermessen.** Wie groß ist sie? Wie viele Einheiten enthält sie? Eine geschätzte
+   Größe ist keine Messung: zaehlen, listen, Dateien pruefen.
+2. **Dann die Zerlegung in atomare Aufgaben.** Jede atomare Aufgabe ist so geschnitten, dass SIE eine
+   ganze Session wert ist — ein Abschluss mit eigenem Endprodukt und eigener Abnahme. Faustregel des
+   Menschen: wenn eine Einheit „eine ganze Session wert" ist, dann ist sie atomar; wenn mehrere Einheiten
+   in einer Sitzung fertig werden sollen, ist die Aufgabe FALSCH geschnitten.
+3. **Dann das Team darauf zuschneiden.** Wie viele Ressourcen braucht die Zerlegung? Wie ist die
+   Hierarchie (wer nimmt was an)? Ein Auftrag pro Sitzung, seriell (Regel „Ein Agent gleichzeitig").
+4. **Dann erst der erste Arbeitsauftrag** — mit Endprodukt, Abnahmekriterien und Grenzen (Regel
+   „autarke Ergebnisse", Abschnitt 7).
+
+**Der Nachweis, dass die Zerlegung stattgefunden hat, ist das Brett:** vor dem ersten Arbeitsauftrag
+stehen die atomaren Aufgaben als gemeinsame Aufgaben (`team_task_create`) oder als zerlegte Liste in
+einer Projektdatei — sichtbar fuer den Menschen, zaählbar, mit Abnahme je Eintrag. Wer ohne diese
+Struktur einen Arbeitsauftrag erteilt, hat die Regel gebrochen; der Fehler ist messbar (Brett leer,
+Auftrag grob).
+
+**Warum das eine eiserne Regel ist und keine Empfehlung:** Eine Sitzung, die eine Riesenaufgabe in
+einem Zug „erledigt", liefert Oberflaechen-Stuecke statt bearbeitete Einheiten — gemessen 2026-12-21
+(Belegfall und Maassstab im Issue #278). Die richtige Antwort auf die Frage „viele kleine Sessions
+oder eine riesige Session?" ist IMMER: viele kleine, atomare Sessions — und diese Antwort muss VOR
+der Arbeit stehen, nicht danach.
