@@ -194,6 +194,40 @@ und für jeden Folgeauftrag an eine schon laufende Sitzung, auch für kleine Auf
 Vorgesetzte wartet vergeblich; mit zu viel Reporting wird der Vorgesetzte erdrückt. Beides ist
 gemessen aufgetreten (Issue #149; Gesprächsübernahme-Mechanismus, 2026-12-21).
 
+### 7b. Die Red-Team-Prüfung — der Abschluss jedes Auftrags
+
+**Anordnung des Menschen 2026-12-22, sinngemäß wörtlich:** *„Wir sollten überflüssige
+Red-Teams vermeiden. Wenn ein Experte seine Arbeiter zum Abschluss seiner Aufgabe gebracht
+hat, gibt er selbstständig eine Red-Team-Prüfung über einen Subagenten in Auftrag und leitet
+die Ergebnisse an die Arbeiter weiter. Das Red-Team sollte schon wissen, wer im Team was
+gemacht hat, und die Kommunikation direkt mit den Facharbeitern führen. Es macht selten Sinn,
+durch eine Meldekette zu gehen — meistens ist es Zeitverschwendung und stört nur die Sitzungen.
+Der Experte gibt das Red-Team in Auftrag, das Red-Team iteriert mit den Facharbeitern über
+deren Aufgaben, bis alles zur Zufriedenheit des Red-Teams gelöst ist. Dann gibt es den finalen
+Bericht an den Experten, der entscheidet, ob er den Bericht akzeptiert. Falls ja, berichtet er
+an den Lead."*
+
+**Die Regel — verbindlich für den Abschluss jedes Auftrags:**
+
+1. **Wann:** wenn die Arbeiter einen Auftrag abgeschlossen haben und **bevor** der Experte an
+   den Lead berichtet. Es wird kein Red-Team während der laufenden Arbeit eingerichtet —
+   überflüssige Red-Teams sind vermieden.
+2. **Wer:** der Experte gibt die Prüfung über einen **eigenen Subagenten** (das Red-Team) in
+   Auftrag. Nicht der Lead, nicht ein anderer Experte, nicht die Arbeiter selbst.
+3. **Wie sie läuft:** das Red-Team iteriert **direkt** mit den Facharbeitern über deren
+   Aufgaben — nicht über eine Meldekette. Eine Meldekette zwischen LLM-Sitzungen ist
+   Zeitverschwendung und stört die Sitzungen. Das Red-Team weiß, wer im Team was gemacht hat.
+4. **Abschluss:** das Red-Team iteriert, bis alles zu seiner Zufriedenheit gelöst ist, und
+   gibt dann einen **finalen Bericht** an den Experten.
+5. **Entscheidung:** der Experte entscheidet, ob er den Bericht des Red-Teams akzeptiert.
+   **Nur dann** berichtet er an den Lead. Lehnt er ab, geht die Rückmeldung an die Arbeiter
+   (direkt, ohne Meldekette) und der Zyklus wiederholt sich.
+
+**Warum:** Ein Red-Team, das durch eine Meldekette läuft, erzeugt Runden ohne Mehrwert und
+stört die Sitzungen. Das direkte Iterieren löst Befunde an der Stelle, an der sie entstanden
+sind. Der Experte bleibt die Entscheidungsebene — das Red-Team liefert den Befund, nicht das
+Urteil.
+
 ### 8. Der Team-Modus
 
 *Dieser Abschnitt beschreibt das Plugin-Modul `team-modus` (Bundel 0.8.5). Was dort steht, ist gebaut und in der Probe-Instanz gemessen; was nicht gemessen oder nicht gebaut ist, steht ausdrücklich dabei.*
