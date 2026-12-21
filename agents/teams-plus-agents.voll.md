@@ -160,6 +160,40 @@ die es später einen direkten Weg geben soll.
 Summenzeile). Es bremst nicht die Nachricht, die man besser gar nicht geschickt hätte. Das leistet
 nur diese Regel.
 
+### 7a. Jeder Auftrag verlangt ein eigenes Ziel — Pflicht, nicht Angebot
+
+**Anordnung des Menschen 2026-11-10:** *„daraus muss Muss werden. Weil leider kann sonst nicht
+zuverlässig sichergestellt werden, dass die initiale Aufgabe auch abgeschlossen wird."*
+
+**Die Regel gilt für JEDE Delegation — an einen Worker, an einen Experten, an einen Teamleiter —
+und für jeden Folgeauftrag an eine schon laufende Sitzung, auch für kleine Aufgaben:**
+
+1. **Der Auftrag enthält ausdrücklich den Satz,** sich vor der ersten Handlung mit `create_goal`
+   ein Ziel zu setzen (Zielbrief oder sein Kern mit Dateipfad als `objective`, `max_goal_rounds`
+   angemessen) und die Aufgabenliste mit `todo_write` anzulegen.
+2. **Der Empfänger setzt das Ziel als Erstes** und arbeitet, bis es erreicht ist oder eine echte
+   Frage an den Auftraggeber ansteht; er markiert es erst nach seinem Schlussbericht als erreicht.
+3. **Grund:** Ohne Ziel gibt es keine Fortsetzungsrunde. Kleine Modelle beenden ihren Zug gern,
+   sobald ein Zwischenergebnis steht, und die Aufgabe bleibt halb liegen. *Belegfall 2026-11-10:*
+   Ein Worker speicherte fünf Definitionen und stand danach still, weil sein Auftrag die
+   Zielpflicht nicht enthielt (Issue DSH-Verwaltung #149).
+
+**Was die Ziel-Pflicht NICHT tut — und was der Mensch stattdessen verlangt (2026-12-21):**
+
+- **Nicht jede Statusmeldung wird nach oben reportet.** Gemeldet wird nur das Ergebnis, das der
+  Auftrag verlangt hat, und was nicht geklappt hat (einmal, mit Grund). Laufende_status,
+  Zwischenergebnisse und Betriebs-Banalitäten bleiben unten (Abschnitt 7).
+- **Wenn der Mensch in ein Mitglied hineinspricht (Gesprächsübernahme), meldet das Mitglied dem
+  Menschen, nicht dem Lead.** Es schreibt mit dem Menschen, reportet den Lead nicht und antwortet
+  nicht auf Berichte des Lead. Das ist der eingebaute Mechanismus (`team-modus`, Abschnitt 8:
+  „Wenn der Mensch einem Mitglied schreibt"), kein neues Verhalten.
+- **Der Lead nimmt nur ab, wenn ein Auftrag abgeschlossen ist.** Ein Zwischenstand ist kein
+  Ergebnis; ein Auftrag endet mit einem abgabefähigen Artefakt (Abschnitt 7, Punkt 2).
+
+**Warum das eine eiserne Regel ist:** Ohne Ziel-Pflicht bleibt die Aufgabe halb liegen und der
+Vorgesetzte wartet vergeblich; mit zu viel Reporting wird der Vorgesetzte erdrückt. Beides ist
+gemessen aufgetreten (Issue #149; Gesprächsübernahme-Mechanismus, 2026-12-21).
+
 ### 8. Der Team-Modus
 
 *Dieser Abschnitt beschreibt das Plugin-Modul `team-modus` (Bundel 0.8.5). Was dort steht, ist gebaut und in der Probe-Instanz gemessen; was nicht gemessen oder nicht gebaut ist, steht ausdrücklich dabei.*
