@@ -149,6 +149,12 @@ Mensch wird abgeholt, entscheidet, und erst danach wird gebaut. Ein
 Sitzung ist verboten — auch wenn ein Dokument es zu erlauben scheint. Vorhandene
 Dokumente sind Material für das Brainstorming, kein Ersatz dafür.
 
+**Beim Team-Vorschlag wird auch das Auflösungslevel ausgelotet.** Wie fein wird
+delegiert — eine Einheit pro Gegenstand, pro Teilbereich, oder ein Experte je
+Gegenstand mit eigenen Facharbeitern? Dieses Ausloten ist fester Teil der
+Team-Routine: bei jeder Teambildung wird es mit dem Menschen geklärt, nicht aus
+einer alten Struktur übernommen und nicht übersprungen.
+
 ### Phase 6 — Bei Zusage: Pflichtlektüre und Kontext-Freeze
 
 Wenn ein Team beschlossen ist, gilt:
