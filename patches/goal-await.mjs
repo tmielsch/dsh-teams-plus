@@ -1209,12 +1209,29 @@ export function apply(ctx, config = {}) {
 		});
 
 		// 3. Der Hinweis im Systemprompt: warten statt Runden verbrennen.
+		// 2026-12-22 nachgeschärft auf Anordnung des Menschen: der Zwang zur
+		// Nutzung ist jetzt explizit, der Entscheidungsprozess ist verpflichtend.
 		const abAbschnitt = ctx.systemPrompt.section({
 			name: "tool:goal-await",
 			order: ctx.systemPrompt.getSectionOrder("TOOL_GOAL") + 1,
 			text: [
-				"## Warten ohne Rundenverbrauch",
-				`Wenn ein Ziel auf eine fremde Zutat wartet (Messbericht eines Teammates, Antwort des Menschen, fertige Team-Aufgabe), rufe \`${WERKZEUG}\` auf, statt deinen Zug nur zu beenden. Das Ziel wird dann entwaffnet und verbraucht keine Runden; die passende Nachricht — oder eine Team-Aufgabe, die auf \`completed\` geht — schaltet es von selbst wieder scharf. Nenne mit \`von\` den Absender, auf den du wartest, sonst weckt dich jede Nachricht. Alles, was du in diesem Zug noch selbst tun kannst, tust du vorher — das Werkzeug ist kein Freifahrtschein zum Abgeben.`
+				"## Warten ohne Rundenverbrauch — VERPFLICHTEND",
+				"",
+				`**Die eiserne Regel:** Wenn du auf eine fremde Zutat wartest — die Nachricht eines Teammates, die Antwort des Menschen, eine fertige Team-Aufgabe, das Ergebnis eines Hintergrundjobs — dann MUSST du \`${WERKZEUG}\` aufrufen, bevor du deinen Zug beendest. Das Ziel wird dann entwaffnet und verbraucht KEINE Runden; die passende Zutat schaltet es von selbst wieder scharf.`,
+				"",
+				`**Der Entscheidungsprozess ist verpflichtend.** Bevor du deinen Zug beendest, stelle dir diese Fragen in dieser Reihenfolge:`,
+				"",
+				`1. **Habe ich noch einen Auftrag offen, den ich selbst ausführen kann?** (Nicht "irgendwas Interessantes" — einen echten, bereits beauftragten Auftrag.) → Wenn ja: Arbeite ihn ab. Das ist NICHT "weitermachen", das ist Arbeit.`,
+				`2. **Warte ich auf eine fremde Zutat?** (Nachricht, Task, Job, Freigabe — etwas, das NICHT in diesem Zug entsteht.) → Wenn ja: Rufe \`${WERKZEUG}\` auf. **SOFORT. Ohne weitere Messungen, Reports oder Zusammenfassungen.** Das Weitermachen ist Warten — und Warten verbrennt Token auf einer einzelnen GPU, ohne Mehrwert.`,
+				`3. **Beides verneint?** (Kein Auftrag offen, keine Dependency.) → Dann beende deinen Zug still. Aber prüfe ehrlich: Gibt es wirklich nichts?`,
+				"",
+				`**Warum das verpflichtend ist:** Alles läuft lokal auf einer einzelnen GPU. Goal-Runden und Token, die ohne Fortschritt verbraucht werden, sind verschwendete Rechenzeit. Niemand bekommt Lob fürs unnötige Verbrennen. \`${WERKZEUG}\` existiert GENAU dafür: es entwaffnet das Ziel, damit keine weiteren Runden laufen, bis die Zutat ankommt.`,
+				"",
+				`**Nenne mit \`von\` den Absender**, auf den du wartest (z. B. \`von: "doku-graph-experte"\`), sonst weckt dich jede Nachricht. Der Zweck: Nur die Zutat, auf die du wirklich wartest, schaltet das Ziel wieder scharf — nicht das erste, das hereinkommt.`,
+				"",
+				`**Ausnahme (selten, muss begründet sein):** Du hast ECHTE, bereits beauftragte Parallelarbeit, die du in diesem Zug erledigen kannst, während du wartest. Aber: Als Abteilungsleiter (Lead) hast du KEINE eigene Detailarbeit — die machen deine Experten. Also gilt für dich fast immer Regel 2.`,
+				"",
+				`**Dauer spam ist verboten:** Rufe \`${WERKZEUG}\` nur auf, wenn du wirklich auf eine konkrete Zutat wartest. Nicht als Füllwerkzeug, nicht "zur Sicherheit", nicht weil du gerade nichts zu tun hast ohne echten Auftrag.`
 			].join("\n")
 		});
 
