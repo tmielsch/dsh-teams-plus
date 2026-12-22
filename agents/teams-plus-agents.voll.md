@@ -401,6 +401,42 @@ darunter `natsura.viewer.state_dispatcher.on_state_index_changed` (State-Wechsel
 `natsura.mapping.effector_picker.open_effector_picker`. Die Seite beschreibt diesen
 interaktiven Workflow bisher nicht.
 
+### 7h. Ein langsamer Worker ist kein fehlgeschlagener Worker — Töten aus Ungeduld zerstört fertige Arbeit
+
+**Anordnung des Menschen 2026-12-22, sinngemäß wörtlich:** *„Es passiert immer mal wieder,
+dass Vorgesetzte von Workern nicht weighten können — await_goal_dependency funktioniert nicht
+richtig. [...] Der Sub-Agent braucht einfach lange, und eine Minute bevor die finale Datei
+geschrieben wird, wird der Agent gekillt und neu gestartet, nur weil die Parent-Session nicht
+checkt, dass es halt einfach Zeit braucht und sie warten muss. Das darf nicht passieren."*
+
+**Die Regel:**
+
+Ein Worker, der lange braucht, **arbeitet** — er hängt nicht. Verstreichen Zeit ist **kein**
+Beweis für einen Fehlschlag. Bevor eine Parent-Session einen Worker, auf den sie wartet,
+killt oder neu startet, gilt:
+
+1. **Leben messen, nicht Geschwindigkeit.** Die Frage ist nicht „wie lange", sondern „lebt er
+   noch und arbeitet er?". Vor jedem Kill/Neustart wird geprüft: Ist die Storage-Datei
+   vorhanden? Ist das Ziel lesbar? Läuft der Prozess? Erst wenn **alle drei** fehlen, ist der
+   Worker nachweislich tot.
+2. **Langsam ist kein Fehler.** Ein Worker, der eine große Datei schreibt oder eine lange
+   Rechnung fährt, braucht Minuten. Das ist normal, kein Hänger.
+3. **`await_goal_dependency` ist der Weg — nicht killen.** Wenn ein Worker auf etwas wartet
+   oder einfach lange braucht, wird das Ziel entwaffnet und wartet, ohne Runden zu verbrennen.
+   Es wird NICHT gekillt. Fällt der Mechanismus aus, wird nachgelegt (erneut gewartet), nicht
+   destruktiv eingegriffen.
+4. **Ein Neustart verwirft den Kontextschatz.** Ein Worker, der eine Minute vor dem finalen
+   Write gekillt wird, verliert die gesamte Arbeit; der Neustart beginnt bei null. Die
+   destruktive Wahl ist hier fast immer falsch — der Worker arbeitet, er ist nicht tot.
+
+**Belegfall (Anlass, nicht die Regel):** Ein Worker wurde eine Minute vor dem Schreiben seiner
+finalen Datei gekillt und neu gestartet, weil die Parent-Session seine Langsamkeit als
+Fehlschlag interpretierte. Die gesamte Arbeit war verloren.
+
+**Warum:** Eine Messung, die „langsam" mit „tot" verwechselt, ist unvollständig. Der
+oberste Imperativ gilt auch hier: die destruktive Wahl (killen/neustarten) ist bei
+Langsamkeit gesperrt — warten und nachmessen, nicht eingreifen.
+
 ### 8. Der Team-Modus
 
 *Dieser Abschnitt beschreibt das Plugin-Modul `team-modus` (Bundel 0.8.5). Was dort steht, ist gebaut und in der Probe-Instanz gemessen; was nicht gemessen oder nicht gebaut ist, steht ausdrücklich dabei.*
