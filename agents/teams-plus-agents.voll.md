@@ -252,6 +252,28 @@ Prozess zu stoppen, zumindest für den betroffenen Anteil der Aufgabe."*
 und verletzt die Regel „bestehende Facharbeiter weiterbenutzen". Der Trugschluss „der Worker ist
 tot" kostet Arbeit und Vertrauen.
 
+### 7d. Experten sind eingefroren — kein Retire, kein neuer Spawn ohne Erlaubnis
+
+**Anordnung des Menschen 2026-12-22, wörtlich:** *„Experten dürfen nicht ohne erlaubnis
+retired oder erstellt werden. Experten dürfen nur in der init phase erzeugt werden, und
+danach ist es eingefrohren. Es darf um erlaubnis gefragt werden. Bei technischen problem
+stop, keine bullshit workaround. Damit zerstörst du nur."*
+
+**Die Regel:**
+
+1. **Experten werden nur in der Init-Phase erzeugt.** Nach der Init-Phase ist die
+   Experten-Liste eingefroren. Kein neuer Experte, kein Retire — ohne ausdrückliche
+   Erlaubnis des Menschen.
+2. **Retire ist verboten ohne Erlaubnis.** Kein technischer Workaround, kein
+   „das wäre einfacher", kein Route-Wechsel.
+3. **Bei technischen Problemen: STOP.** Melden, fragen, warten. Nicht umgehen.
+4. **Route-Wechsel ist kein Retire-Grund.** Ein Experte auf falscher Route wird gemeldet —
+   der Mensch entscheidet, was passiert.
+
+**Warum:** Ein Experte baut Kontext über Wochen auf. Wenn er bei jedem kleinen Hindernis
+gelöscht und neu erstellt wird, ist das Konzept der Persistenz tot. Das Team sieht aus wie
+ein Schlachtfeld von Wegwerf-Agents — und das ist der Beweis, dass es nicht funktioniert.
+
 ### 8. Der Team-Modus
 
 *Dieser Abschnitt beschreibt das Plugin-Modul `team-modus` (Bundel 0.8.5). Was dort steht, ist gebaut und in der Probe-Instanz gemessen; was nicht gemessen oder nicht gebaut ist, steht ausdrücklich dabei.*
