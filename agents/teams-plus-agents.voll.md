@@ -337,6 +337,70 @@ Dokument kann bei 132 geprüften Parameter-Fakten perfekte Treffer haben und tro
 Output falsch beschreiben — weil Output eine Struktur-Aussage ist, die gegen die Verdrahtung
 gehört, nicht gegen die Parametersammlung.
 
+### 7f. Dependencies-first — Abhängigkeiten vor der Hauptarbeit klären
+
+**Anordnung des Menschen 2026-12-22, sinngemäß wörtlich:** *„Es würde halt Sinn machen, bei
+sowas einfach zu sagen: hey, die Node, die ich gerade bearbeiten soll, hat eine Dependency,
+und die muss erstmal geklärt werden, bevor ich quasi meine Sachen machen kann. […] Es ist
+aber auch nicht schlecht, wenn man erst mit den großen Nodes anfängt und die analysiert, bis
+man zu der Dependency kommt und weiß, okay, ich muss jetzt diesen Classify erstmal verstehen,
+bevor ich die große ganze Node verstehen kann. Und dann kann man das halt melden und
+pausieren und irgendwie Goal Weight Dependency machen. Und die Dependency ist dann halt, dass
+man dann vom Lead die benötigten Infos kriegt."*
+
+**Die Regel:**
+
+Bevor die Arbeit an einem Knoten, einer Definition oder einem Typ beginnt, werden seine
+internen Abhängigkeiten geprüft: Ist eine enthaltene Einheit selbst ein eigenständiger Typ
+(erkennbar an einer eigenen Definitionsdatei mit eigenem Typnamen und einem eigenen Ordner
+in der Belegquelle)? Wenn ja:
+
+1. **Die Abhängigkeit wird zuerst verstanden und dokumentiert** — als eigene atomare Aufgabe,
+   nicht als Kapitel der übergeordneten Arbeit.
+2. **Die übergeordnete Arbeit meldet die Dependency und pausiert** (`await_goal_dependency`),
+   bis die benötigten Infos oder die Abhängigkeits-Dokumentation existiert.
+3. **Die übergeordnete Dokumentation referenziert die Abhängigkeits-Dokumentation;** sie
+   dupliziert sie nicht.
+4. **Die Meldung der Dependency ist ein Status, keine Rückfrage:** gemeldet und gewartet,
+   nicht weitergebaut.
+
+**Belegfall (Anlass, nicht die Regel):** `natsura::assembly_decoration::1.0` enthält den
+internen Knoten `classify`, der laut `hdaroot::classify.init.txt` der eigenständige Typ
+`natsura::classify::1.0` ist — mit eigenem Text-Mirror-Ordner
+`/media/Data_01/job/natsura/mirror/natsura.classify.1.0/` (517 Dateien, eigenes DialogScript,
+48 parm-Bloecke, Label „Natsura Classify"). Die Decoration-Seite hat `classify` nur als
+Parameter erwähnt, aber nicht als eigenständigen Typ und nicht seinen interaktiven
+Klassifizierungs-Workflow.
+
+### 7g. Interaktive Modi (Viewer-States, Picker, State-Maschinen) sind eine eigene Aussagenklasse
+
+**Anordnung des Menschen 2026-12-22:** *„View-States sind nochmal so ein eigenes Fach für
+sich. Aber das ist halt auch mega wichtig, weil Natsura halt sehr viel mit Viewer-States
+arbeitet."*
+
+**Die Regel:**
+
+Knoten mit interaktivem Modus (State-Maschine, View-States, UI-Picker) tragen zusätzlich zu
+den Parametern die Aussagenklasse „interaktives Verhalten". Diese wird **nicht** aus der
+Parameterliste abgeleitet, sondern gegen die tatsächliche Struktur der Node geprüft:
+
+- die **Python-Callbacks** im DialogScript (`script_callback`-Tags: State betreten, State
+  wechseln, Picker öffnen),
+- die **.init.txt-Dateien innerer Knoten** (sie nennen den eigentlichen Typ jeder inneren
+  Einheit),
+- die **State-Parameter** selbst (`state_nodes`, `state_last_index`, `in_state`, `selection`,
+  `descriptive`).
+
+Die Verifikation dieser Aussagenklasse ist **vollständig** (Lehre aus Issue #282: jede
+Aussagenklasse gegen ihre richtige Primärquelle, ausnahmslos).
+
+**Belegfall:** `natsura::assembly_decoration::1.0` hat 112 Python-Callbacks im DialogScript,
+darunter `natsura.viewer.state_dispatcher.on_state_index_changed` (State-Wechsel, an
+`state_last_index`), `natsura.nodes.hda_utils.enter_state` (State betreten, an `launch`),
+`natsura.mapping.trait_picker.open_trait_picker` und
+`natsura.mapping.effector_picker.open_effector_picker`. Die Seite beschreibt diesen
+interaktiven Workflow bisher nicht.
+
 ### 8. Der Team-Modus
 
 *Dieser Abschnitt beschreibt das Plugin-Modul `team-modus` (Bundel 0.8.5). Was dort steht, ist gebaut und in der Probe-Instanz gemessen; was nicht gemessen oder nicht gebaut ist, steht ausdrücklich dabei.*
