@@ -228,6 +228,30 @@ stört die Sitzungen. Das direkte Iterieren löst Befunde an der Stelle, an der 
 sind. Der Experte bleibt die Entscheidungsebene — das Red-Team liefert den Befund, nicht das
 Urteil.
 
+### 7c. Ein unterbrochener Worker wird FORTGESETZT, nicht neu gestartet
+
+**Anordnung des Menschen 2026-12-22, sinngemäß wörtlich:** *„Das hier ist ein Problem, weil das
+ein Trugschluss war. Der Agent war ok, er hätte einfach mit einer Nachricht fortgesetzt werden
+können. Erst wenn ein Agent wirklich corrupted ist, dürfte er mit Lead-Erlaubnis neugestartet
+werden, aber das darf eigentlich nicht passieren und ist daher eine Red Flag, um sofort den
+Prozess zu stoppen, zumindest für den betroffenen Anteil der Aufgabe."*
+
+**Die Regel:**
+
+1. **Ein Worker, der einen Sitzungsneustart nicht überlebt hat, ist NICHT korrupt.** Seine
+   Sitzung bleibt intakt (Storage-Datei vorhanden, Ziel lesbar). Er wird **fortgesetzt** —
+   eine Nachricht an seine `agent_id` reicht; eine inaktive Child-Sitzung wacht dafür auf.
+   **NIEMALS** ohne Rückfrage an den Lead einen neuen Worker für dieselbe Aufgabe starten.
+2. **Ein Neustart ist nur mit Lead-Erlaubnis** und nur, wenn der Worker nachweislich
+   **korrupt** ist (Storage-Datei fehlt oder ist unlesbar, Ziel lässt sich nicht lesen).
+3. **Ein verlorener Worker-Lauf ist eine Red Flag:** Der Experte stoppt dann sofort den
+   betroffenen Anteil der Aufgabe und meldet die Blockade an den Lead, statt still einen
+   neuen Worker zu starten.
+
+**Warum:** Ein neu gestarteter Worker verwirft den Kontextschatz, den der alte aufgebaut hat,
+und verletzt die Regel „bestehende Facharbeiter weiterbenutzen". Der Trugschluss „der Worker ist
+tot" kostet Arbeit und Vertrauen.
+
 ### 8. Der Team-Modus
 
 *Dieser Abschnitt beschreibt das Plugin-Modul `team-modus` (Bundel 0.8.5). Was dort steht, ist gebaut und in der Probe-Instanz gemessen; was nicht gemessen oder nicht gebaut ist, steht ausdrücklich dabei.*
