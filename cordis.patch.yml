@@ -27,6 +27,8 @@
       name: '@tmielsch/dsh-teams-plus/patches/teammate-model.mjs'
     - id: goal-await
       name: '@tmielsch/dsh-teams-plus/patches/goal-await.mjs'
+    - id: wake-parent
+      name: '@tmielsch/dsh-teams-plus/patches/wake-parent.mjs'
     - id: stille-nachrichten
       name: '@tmielsch/dsh-teams-plus/patches/stille-nachrichten.mjs'
     - id: rolle-titel
