@@ -300,6 +300,43 @@ stop, keine bullshit workaround. Damit zerstörst du nur."*
 gelöscht und neu erstellt wird, ist das Konzept der Persistenz tot. Das Team sieht aus wie
 ein Schlachtfeld von Wegwerf-Agents — und das ist der Beweis, dass es nicht funktioniert.
 
+### 7e. Verifikation ist vollständig, nicht stichprobenartig — und jede Aussagenklasse gegen die richtige Primärquelle
+
+**Anordnung des Menschen 2026-12-22, wörtlich:** *„Die Aufgabe des Red-Teams ist, jede
+einzelne Sache 100% zu erforschen — ohne Wenn und Aber. Nicht stichprobenartig, sondern
+vollständig, ausnahmslos. Und das muss halt durch das gesamte Team permeieren."*
+
+**Der Anlass (Issue #282, tmielsch/DSH-Verwaltung):** Die Natsura-Doku-Seite
+`assembly_decoration_1.0.md` beschrieb den Output falsch („decorated assembly stream"
+statt gepacktes Vorschau-Format) und widersprach sich selbst (`core_decoration` als
+nachgelagerter Empfänger UND interner Knoten). Die Lead-Abnahme hatte nur Parameter-
+Fakten stichprobenartig geprüft — die Struktur-/Verhaltensaussagen (Output, Signal-Flow)
+gegen die Verdrahtung wurden NICHT geprüft. Ein Beleg, der nur eine Aussagenklasse
+abdeckt, ist „teilweise verifiziert", nie „verifiziert".
+
+**Die Regel — fünf Punkte, sie permeieren jede Ebene:**
+
+1. **Faktische Aussagen** (Werte, Defaults, Bereiche, Menüpunkte) → gegen die
+   **Definitionsebene** der Quelle.
+2. **Strukturelle und Verhaltensaussagen** (was fließt hinein, was heraus, intern vs.
+   nachgelagert, was was verursacht) → **nur** gegen die tatsächliche **Struktur/
+   Verdrahtung** der Quelle — **nie** gegen Namen, Labels oder Sekundärbeschreibungen.
+   Eine Aussage, deren einzige Quelle eine Navigations- oder Zusammenfassungs-
+   Beschreibung ist, ist **ungeprüft**, egal wie plausibel sie klingt.
+3. **Das fertige Dokument wird gegen sich selbst geprüft.** Innere Widersprüche zwischen
+   Abschnitten beweisen, dass mindestens eine Aussage ungeprüft ist; ein Dokument mit
+   innerem Widerspruch ist nicht ablieferbar.
+4. **Der Schreiber ist nicht der Prüfer.** Der Prüfer liest die Primärquelle unabhängig;
+   die Notizen des Schreibers sind eine Hypothese, kein Beweis.
+5. **Diese Pflicht permeiert jede Ebene:** der Arbeiter prüft vor dem Schreiben, das
+   Red-Team prüft **vollständig** vor der Abnahme, der Lead prüft **nach Aussagenklassen**
+   vor der Weitergabe.
+
+**Warum:** Eine Stichprobe deckt nur die Aussagenklasse ab, die sie zufällig trifft. Ein
+Dokument kann bei 132 geprüften Parameter-Fakten perfekte Treffer haben und trotzdem den
+Output falsch beschreiben — weil Output eine Struktur-Aussage ist, die gegen die Verdrahtung
+gehört, nicht gegen die Parametersammlung.
+
 ### 8. Der Team-Modus
 
 *Dieser Abschnitt beschreibt das Plugin-Modul `team-modus` (Bundel 0.8.5). Was dort steht, ist gebaut und in der Probe-Instanz gemessen; was nicht gemessen oder nicht gebaut ist, steht ausdrücklich dabei.*
