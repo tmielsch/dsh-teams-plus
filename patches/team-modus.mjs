@@ -902,7 +902,7 @@ export function baueFrageWerkzeug({ defineTool, umgebung, fragen = fragenPfad() 
  *  3. meldet dem Vorgesetzten EINMAL „… übernommen, stand by“.
  * Weitere Nachrichten des Menschen an dasselbe Mitglied ändern nichts und melden nichts.
  *
- * @param aktion - `{ ziel(agent), disarm(agent), pause(agent, ref), resume(agent, ref), melde(agent, text), name(agent), laeuft(agent) }`.
+ * @param aktion - `{ ziel(agent), disarm(agent), pause(agent, ref), melde(agent, text), name(agent), laeuft(agent) }`.
  * @returns `{ uebernommen: boolean, grund }`
  */
 export function uebernehmeGespraech(agent, nachricht, umgebung, aktion, zustand) {
@@ -931,12 +931,10 @@ export function uebernehmeGespraech(agent, nachricht, umgebung, aktion, zustand)
 	}
 	const ziel = aktion.ziel(agent);
 	if (ziel === undefined || ziel.phase !== "active") return { uebernommen: false, grund: "kein laufendes Ziel" };
-	aktion.disarm(agent);
+	// KEIN Hard-Stop mehr: Takeover setzt nur das Flag, disarmt und pausiert NICHT.
+	// Der Agent läuft weiter, hält die Fresse (weil das Flag gesetzt ist), und macht
+	// await_goal_dependency, wenn er nichts zu tun hat.
 	const eintrag = { id: agent.id, name: aktion.name(agent), zielId: ziel.id, seit: new Date().toISOString(), pauseOffen: false };
-	if (aktion.laeuft(agent)) eintrag.pauseOffen = true;
-	else {
-		try { aktion.pause(agent, { id: ziel.id, revision: ziel.revision }); } catch (fehler) { protokolliere(`warn Pause nach Übernahme gescheitert agent=${agent.id}: ${fehler instanceof Error ? fehler.message : String(fehler)}`); }
-	}
 	zustand.set(agent.id, eintrag);
 	aktion.melde(agent, `Mensch hat Kommunikation mit Agent ${eintrag.name} übernommen, stand by`);
 	protokolliere(`uebernommen agent=${agent.id} name=${eintrag.name} ziel=${ziel.id} laeuft=${eintrag.pauseOffen}`);
@@ -1121,13 +1119,9 @@ export function apply(ctx, optionen = {}) {
 			try {
 				const eintrag = uebernahmen.get(agent?.id);
 				if (eintrag === undefined || eintrag.pauseOffen !== true || status === "running") return;
-				const ziel = ctx.goals.get(agent);
+				// Kein pauseOffen mehr — das Flag ist nur noch ein Hinweis, es pausiert nichts.
 				eintrag.pauseOffen = false;
 				sichereUebernahmen();
-				if (ziel !== undefined && ziel.phase === "active" && ziel.id === eintrag.zielId) {
-					ctx.goals.pause(agent, { id: ziel.id, revision: ziel.revision });
-					protokolliere(`pause nachgeholt agent=${agent.id} ziel=${ziel.id}`);
-				}
 			} catch (fehler) { melden("warn", `agent/status: ${fehler instanceof Error ? fehler.message : String(fehler)}`); }
 		}));
 
