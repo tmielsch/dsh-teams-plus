@@ -902,14 +902,33 @@ export function baueFrageWerkzeug({ defineTool, umgebung, fragen = fragenPfad() 
  *  3. meldet dem Vorgesetzten EINMAL „… übernommen, stand by“.
  * Weitere Nachrichten des Menschen an dasselbe Mitglied ändern nichts und melden nichts.
  *
- * @param aktion - `{ ziel(agent), disarm(agent), pause(agent, ref), melde(agent, text), name(agent), laeuft(agent) }`.
+ * @param aktion - `{ ziel(agent), disarm(agent), pause(agent, ref), resume(agent, ref), melde(agent, text), name(agent), laeuft(agent) }`.
  * @returns `{ uebernommen: boolean, grund }`
  */
 export function uebernehmeGespraech(agent, nachricht, umgebung, aktion, zustand) {
 	if (!istMenschlicheNachricht(nachricht)) return { uebernommen: false, grund: "keine Nachricht des Menschen" };
 	if (istWurzel(umgebung.agenten, agent)) return { uebernommen: false, grund: "Wurzelsitzung" };
 	if (!istTeamModus(agent, umgebung)) return { uebernommen: false, grund: "kein Team-Modus" };
-	if (zustand.has(agent.id)) return { uebernommen: false, grund: "schon übernommen" };
+	// Freigabe: Der Mensch schreibt dem bereits übernommenen Mitglied WIEDER.
+	// Dann wird der Takeover aufgehoben: das Ziel wieder scharf geschaltet, der Lead
+	// informiert. Das ist der Weg, den der Mensch beschrieben hat (2026-12-22):
+	// "Wenn die Session dir schreibt und fragt, dann solltet ihr natürlich kommunizieren
+	// können. Was ich vermeiden will, ist wir gleichzeitig mit dem subagent schreiben.
+	// Aber ein harter lock ist leider wohl nicht die richtige wahl."
+	if (zustand.has(agent.id)) {
+		const eintrag = zustand.get(agent.id);
+		zustand.delete(agent.id);
+		sichereUebernahmen();
+		try {
+			const ziel = aktion.ziel(agent);
+			if (ziel !== undefined && ziel.phase === "paused") {
+				aktion.resume(agent, { id: ziel.id, revision: ziel.revision });
+			}
+		} catch (fehler) { protokolliere(`warn Freigabe-Resume gescheitert agent=${agent.id}: ${fehler instanceof Error ? fehler.message : String(fehler)}`); }
+		aktion.melde(agent, `Mensch hat ${eintrag.name} freigegeben — das Mitglied arbeitet weiter.`);
+		protokolliere(`freigegeben durch zweite menschliche Nachricht agent=${agent.id} name=${eintrag.name} ziel=${eintrag.zielId}`);
+		return { uebernommen: false, grund: "freigegeben durch zweite menschliche Nachricht" };
+	}
 	const ziel = aktion.ziel(agent);
 	if (ziel === undefined || ziel.phase !== "active") return { uebernommen: false, grund: "kein laufendes Ziel" };
 	aktion.disarm(agent);
@@ -1055,6 +1074,7 @@ export function apply(ctx, optionen = {}) {
 					ziel: (a) => ctx.goals.get(a),
 					disarm: (a) => ctx.goals.disarm(a),
 					pause: (a, ref) => ctx.goals.pause(a, ref),
+					resume: (a, ref) => ctx.goals.resume(a, ref),
 					laeuft: (a) => a.status === "running",
 					name: (a) => nameDesMitglieds(a),
 					melde: (a, text) => { stelleZu(a, text, nachrichtenBaustein); }
