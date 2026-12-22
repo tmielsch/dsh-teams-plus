@@ -155,6 +155,14 @@ Gegenstand mit eigenen Facharbeitern? Dieses Ausloten ist fester Teil der
 Team-Routine: bei jeder Teambildung wird es mit dem Menschen geklärt, nicht aus
 einer alten Struktur übernommen und nicht übersprungen.
 
+**Die Modellstruktur wird in der Init-Phase festgelegt.** Welche Modelle die
+Teammitglieder (Experten und Worker) nutzen, ist eine Entscheidung der Init-Phase,
+keine Entscheidung des ersten Spawns. Wer spawnnt, lässt \`provider\` und \`model\`
+in der Regel weg, damit die Route der Lead-Sitzung geerbt wird — es sei denn, der
+Mensch hat für dieses Team ein anderes Modell festgelegt. Ein versehentlich auf
+einem fremden Modell gespawnntes Mitglied wird gestoppt, bevor es arbeitet, und
+neu auf der festgelegten Route gestartet.
+
 ### Phase 6 — Bei Zusage: Pflichtlektüre und Kontext-Freeze
 
 Wenn ein Team beschlossen ist, gilt:
