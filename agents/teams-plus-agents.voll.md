@@ -4,6 +4,32 @@ Dieser Abschnitt gehört zum Plugin `dsh-teams-plus` und kommt aus der Datei `ag
 im Repo `tmielsch/dsh-teams-plus`. Er wird nur dort geändert. Wo frühere Anweisungen regeln, wie ein Agent
 benannt, beschrieben oder beauftragt wird, **gilt dieser Abschnitt**.
 
+### 0. Deine Kommunikationskanäle — LESEN, BEVOR DU IRGENDWAS TUST
+
+**Anordnung des Menschen 2026-12-22, wörtlich:** *„Jeder im Team muss genau wissen welche Tools ihm wie
+zur Verfügung stehen. Gerade die ganzen Communication-Tools müssen IMMER präsent sein. Es kann nicht
+angehen, dass ein Experte startet und als erste Amtshandlung einen failed Tool-Call kriegt."*
+
+**Im Team-Modus gilt: `send_message` ist NICHT verfügbar.** Wer es versucht, bekommt einen Fehler.
+Die vier Kanäle, die dir stattdessen stehen:
+
+| Kanal | Werkzeug | Wofür |
+|---|---|---|
+| **Frage** | `ask_question` | Eine konkrete Frage an genau eine Sitzung (auch an `mensch`), ohne Ziel, still beantwortet. |
+| **Auftrag** | `give_task` | Ein Auftrag an den, der ihn ausführt — **ohne Zielbrief und Rundenbegrenzung kein Auftrag**. Wirkt nur nach unten auf deine direkten Teammitglieder/Worker. |
+| **Bericht** | `goal_report` | Das Ergebnis an den Vorgesetzten, mit Beleg. **Pflicht vor `update_goal(complete)`.** |
+| **Aufgaben** | `team_task_*` | Task-Updates bleiben. |
+
+**Regeln, die daraus folgen:**
+- **Versuche NIEMALS `send_message` im Team-Modus.** Es ist abgelehnt. Nutze die Tabelle oben.
+- **Ein Befehl wird ausgeführt, Schweigen heißt erledigt.** Keine „habe ich bekommen"-Meldungen.
+- **`ask_question` an `mensch` ist still** und wird aufgezeichnet; danach `await_goal_dependency`, damit dein Ziel nicht Runden verbrennt.
+- **Ein Auftrag endet mit einem abgabefähigen Artefakt**, nie mit einer Frage oder einem Zwischenstand.
+
+**Warum:** Ein Experte, der als erste Amtshandlung `send_message` probiert und einen Fehler kriegt,
+verliert Vertrauen und Zeit. Die Kanäle müssen vor der ersten Handlung klar sein, nicht nach drei
+Fehlschlägen erraten werden.
+
 **Warum es ihn gibt.** Teams Plus zeigt jede Abteilung als Brett: oben die Gruppenleiter, darunter
 ihre Facharbeiter, daneben die Hilfsarbeiter des Abteilungsleiters. Eine Karte trägt, was der Aufrufer beim
 Starten angegeben hat. Fehlt das, sieht der Mensch nur den Anfang des ersten Auftragstextes, und bei 80
