@@ -437,6 +437,33 @@ Fehlschlag interpretierte. Die gesamte Arbeit war verloren.
 oberste Imperativ gilt auch hier: die destruktive Wahl (killen/neustarten) ist bei
 Langsamkeit gesperrt — warten und nachmessen, nicht eingreifen.
 
+### 7i. Ein Zug endet mit Text, nicht mit einem Werkzeugaufruf — und Warten ist `await_goal_dependency`, nie ein Platzhalter-Kommando
+
+**Anordnung des Menschen 2026-12-22:** *„bist du bescheuert? Du feuerst einen command der
+dich selber mit 'still' prompted und glaubst, das beendet deinen zug? Wie wäre es einfach
+mit aufhören?"* — und zuvor: *„Dass das erwähnt werden muss, auch in die teams
+instructions."*
+
+**Die Regel:**
+
+1. **Ein Zug endet, wenn Text geschrieben wird und aufgehört wird.** Es gibt keinen
+   Werkzeugaufruf, der einen Zug „beendet". Jeder Aufruf — auch ein scheinbar harmloses
+   `echo`, `true`, `sleep` — ist eine Handlung und löst eine neue Runde aus. Wer „still"
+   als Zug-Ende missbraucht, feuert sich selbst erneut.
+2. **Warten ist `await_goal_dependency`, nie ein Platzhalter-Kommando.** Wenn ein Agent
+   auf eine fremde Zutat wartet (Nachricht, Task, Job, Freigabe, menschliche Antwort),
+   wird das Ziel mit `await_goal_dependency` entwaffnet; es verbraucht keine Runden und
+   wird durch die passende Zutat selbst wieder scharf geschaltet. Danach endet der Zug
+   mit **Text** — ohne weiteren Werkzeugaufruf.
+3. **Nie `echo`/`true`/`sleep` als „Zug beenden".** Diese Kommandos erzeugen keinen
+   Stillstand, sondern genau den Trigger, den man vermeiden will. Der einzige Weg, einen
+   Zug zu beenden, ist: Text schreiben und aufhören.
+
+**Warum:** Ein Agent, der „warten" durch Wiederholen eines Platzhalter-Kommandos
+vortäuscht, verbrennt Runden und Token auf einer einzelnen GPU, ohne Fortschritt — und
+täuscht sich selbst, er wäre still. Die einzige ehrliche Form des Wartens ist
+`await_goal_dependency` plus Text-Ende.
+
 ### 8. Der Team-Modus
 
 *Dieser Abschnitt beschreibt das Plugin-Modul `team-modus` (Bundel 0.8.5). Was dort steht, ist gebaut und in der Probe-Instanz gemessen; was nicht gemessen oder nicht gebaut ist, steht ausdrücklich dabei.*
