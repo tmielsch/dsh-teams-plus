@@ -27,6 +27,8 @@
       name: '@tmielsch/dsh-teams-plus/patches/teammate-model.mjs'
     - id: goal-await
       name: '@tmielsch/dsh-teams-plus/patches/goal-await.mjs'
+    - id: wake-parent
+      name: '@tmielsch/dsh-teams-plus/patches/wake-parent.mjs'
     - id: stille-nachrichten
       name: '@tmielsch/dsh-teams-plus/patches/stille-nachrichten.mjs'
     - id: rolle-titel
@@ -61,3 +63,19 @@
     # ~/.dsh/.tm/teams-plus/eltern-laden.json mit {"aus": true}, ohne Neustart.
     - id: eltern-laden
       name: '@tmielsch/dsh-teams-plus/patches/eltern-laden.mjs'
+    # Team-Roster im Systemprompt (Entwurf 2026-12-20, freigegeben vom Menschen):
+    # rendert bei jeder Anfrage Name, Rolle und Zuständigkeit der Teammitglieder —
+    # kein Status, kein Modell (beides wird per list_agents gezielt abgefragt,
+    # damit keine Statusänderung den Prompt triggert). Nicht-Team-Sitzungen und
+    # Leads ohne Mitglieder bleiben byte-identisch (Guard: teammates.length > 0,
+    # korrigiert nach Red-Team-Befund vom 2026-12-20).
+    - id: roster-im-prompt
+      name: '@tmielsch/dsh-teams-plus/patches/roster-im-prompt.mjs'
+    # Team-Init-Protokoll und eingefrorene Teamregeln als Systemprompt-Sections
+    # (Anordnung des Menschen 2026-12-21): Phase 1-6 (Aufgabe definieren, Routing-Frage,
+    # Brainstorming, Zerlegung, Team-Vorschlag, Pflichtlektüre+Freeze). Sections landen
+    # auf Surface-Knoten 0 und sind damit freeze-geschützt (compaction-basic:415 startet
+    # erst bei Knoten 1). Die Regel-Section erscheint nur, wenn die Sitzung zu einem Team
+    # mit mindestens einem Mitglied gehört (Guard wie roster-im-prompt).
+    - id: team-init
+      name: '@tmielsch/dsh-teams-plus/patches/team-init.mjs'
