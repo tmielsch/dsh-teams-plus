@@ -526,7 +526,10 @@ function abgesendetVon(quelle, von) {
  */
 export function istZutat(nachricht, von) {
 	const quelle = nachricht?.source;
-	if (quelle === undefined || quelle === null) return true;
+	// Nachrichten ohne source-Feld sind Systemnachrichten (Tool-Results,
+	// Modell-Ausgaben) — sie wecken das Ziel NICHT. Nur explizit
+	// adressierte Absender oder der Mensch (mit source-Feld) wecken.
+	if (quelle === undefined || quelle === null) return false;
 	if (quelle.kind === "goal") return false;
 	if (!abgesendetVon(quelle, von)) return false;
 	return true;
@@ -1027,7 +1030,7 @@ export function apply(ctx, config = {}) {
 					note: "No agent context; nothing was disarmed."
 				};
 			}
-			const ziel = ctx.goals.get(agent);
+			let ziel = ctx.goals.get(agent);
 			if (ziel === undefined) {
 				return {
 					waiting: false,
@@ -1037,7 +1040,40 @@ export function apply(ctx, config = {}) {
 					note: "This session has no goal. Nothing was disarmed — just end your turn; an incoming message wakes you anyway."
 				};
 			}
-			if (ziel.phase !== "active") {
+			// Option B (Anordnung Mensch 2026-12-23): Ein pausiertes oder blockiertes
+			// Ziel hebst du auf — "resume + disarm + warten" — statt "nichts zu tun" zu
+			// melden. Hintergrund: Der Cancel-Round-Pause des Rundentreibers pausiert das
+			// Ziel dauerhaft, sobald ein Mensch einen Zug waehrend einer laufenden Goal-
+			// Runde abbricht. Ein spaeterer await_goal_dependency muss dann wieder warten
+			// koennen, statt in den Early-Return zu laufen und die Resume-Burst-Schleife
+			// (Abbruch -> Auto-Pause -> UI-Resume -> Runden-Burst) am Laufen zu lassen.
+			// Ein "complete"-Ziel bleibt unberuehrt (dafuer gibt es nichts zu warten).
+			if (ziel.phase === "paused" || ziel.phase === "blocked") {
+				try {
+					ctx.goals.resume(agent, { id: ziel.id, revision: ziel.revision });
+				} catch (fehler) {
+					return {
+						waiting: false,
+						goal: ziel.objective,
+						wakes_on: [],
+						max_wait_seconds: 0,
+						note: `The goal is ${ziel.phase} and could not be resumed (${fehler instanceof Error ? fehler.message : String(fehler)}). End your turn.`
+					};
+				}
+				// Nach dem Resume ist das Ziel active+armed mit FRISCHER Revision —
+				// neu lesen, damit der Wartezustand die aktuelle Revision traegt.
+				ziel = ctx.goals.get(agent);
+				if (ziel === undefined) {
+					return {
+						waiting: false,
+						goal: "",
+						wakes_on: [],
+						max_wait_seconds: 0,
+						note: "The goal vanished after resume. End your turn."
+					};
+				}
+			} else if (ziel.phase !== "active") {
+				// "complete" (oder eine unbekannte Phase): nichts zu entwaffnet.
 				return {
 					waiting: false,
 					goal: ziel.objective,

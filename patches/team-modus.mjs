@@ -1005,7 +1005,18 @@ export function apply(ctx, optionen = {}) {
 		const frist = new Promise((fertig) => { uhr = setTimeout(() => fertig(FRIST_ABGELAUFEN), restMs); });
 		return Promise.race([abgefangen, frist]).finally(() => clearTimeout(uhr));
 	};
-	umgebung.uebernommen = (id) => uebernahmen.has(id);
+	// Die Datei ist die Wahrheit — der Speicher kann veraltet sein.
+	// Ein-Zeilen-Fix 2026-12-22: Ein abgebautes Teammitglied darf nicht blockieren,
+	// wenn sein Goal complete ist oder die Übernahme in der Datei nicht mehr steht.
+	// Vorher las diese Prüfung nur den einmal beim Modul-Laden gefuellten Speicher;
+	// ein manuell bereinigter Takeover-Eintrag wurde deshalb ignoriert und
+	// give_task/ask_question blieben blockiert, bis der Mensch den Experten
+	// persönlich freigab — nicht praktikabel für unbeaufsichtigte Ueber-Nacht-Laeufe.
+	umgebung.uebernommen = (id) => {
+		const aktuell = leseUebernahmen().some((e) => e.id === id);
+		if (!aktuell && uebernahmen.has(id)) uebernahmen.delete(id);
+		return aktuell;
+	};
 	umgebung.erzeugeZiel = (agent, anfrage) => ctx.goals.create(agent, anfrage);
 	umgebung.wecke = async (absender, zeile, signal) => {
 		const dienst = hole("agentTeams");
@@ -1154,6 +1165,15 @@ export function apply(ctx, optionen = {}) {
 				if (stelleZu(agent, `[Schlussbericht — Agent ${agent.id}, Ziel erreicht]\n\n${bericht.bericht}`, nachrichtenBaustein)) {
 					markiereZugestellt(zielId, ordner);
 					protokolliere(`bericht zugestellt agent=${agent.id} ziel=${zielId}`);
+				}
+				// Takeover automatisch aufheben, wenn das Goal complete wird (nachhaltige Lösung 2026-12-22).
+				// Ohne das bleibt der Eintrag in uebernahmen.json stehen und blockiert give_task/ask_question,
+				// obwohl der Agent nicht mehr mit dem Menschen spricht.
+				if (uebernahmen.has(agent.id)) {
+					const eintrag = uebernahmen.get(agent.id);
+					uebernahmen.delete(agent.id);
+					sichereUebernahmen();
+					protokolliere(`takeover automatisch aufgehoben (Goal complete) agent=${agent.id} name=${eintrag.name}`);
 				}
 			} catch (fehler) { melden("warn", `goal/changed: ${fehler instanceof Error ? fehler.message : String(fehler)}`); }
 		}));
