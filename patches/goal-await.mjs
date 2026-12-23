@@ -960,6 +960,10 @@ export function apply(ctx, config = {}) {
 		description: [
 			"Put your goal into idle so it spends NO continuation rounds until something outside this session arrives. Use it the moment you notice you are blocked on a dependency.",
 			"",
+			"THE ONE RULE — READ THIS FIRST, IT IS NOT OPTIONAL:",
+			"After this tool returns, END YOUR TURN. Immediately. No further tool calls of any kind — not bash, not echo, not read, not a status line, not another await_goal_dependency. One sentence to the human, then nothing.",
+			"WHY IT IS ENFORCED BY BEHAVIOUR, NOT BY PROMISE: the disarm only holds while your turn is actually finished. Every further tool call keeps the turn open, and while the turn is open any incoming message re-arms the goal and the round driver fires again. Measured 2026-12-23: awaiting, then a status message and a shell call — the goal was armed again within the same turn and the rounds kept firing. There is no tool that 'ends the turn'; only emitting no tool call ends it. Writing 'I will now end my turn' and then calling a tool is the exact opposite of ending the turn.",
+			"",
 			"WHEN THIS APPLIES — this is the important part, be generous with it:",
 			"- You asked another session (or the human) for something and must wait for the answer.",
 			"- You started a background job (a build, a test run, a subagent, a download) and your next step needs its result.",
@@ -1118,7 +1122,8 @@ export function apply(ctx, config = {}) {
 				max_wait_seconds: Math.round(frist / 1000),
 				note: `The goal is waiting for: ${bedingung}. It continues by itself as soon as ${
 					von.length === 0 ? "a message arrives here" : `${von} writes here`
-				}${imTeam ? ", or as soon as a task of your team reaches 'completed'" : ""}, at the latest in ${Math.round(frist / 1000)} seconds. Tell the human in one sentence what you are waiting for and end your turn.`
+				}${imTeam ? ", or as soon as a task of your team reaches 'completed'" : ""}, at the latest in ${Math.round(frist / 1000)} seconds. ` +
+					`NOW END YOUR TURN: write the one sentence to the human and then emit no tool call at all — no bash, no echo, no read, no status message, no second await_goal_dependency. Every further call keeps the turn open, and while the turn is open any incoming message re-arms this goal and the rounds keep firing. Only emitting no tool call ends the turn; that is the whole mechanism, and it is the one thing that breaks if you keep working.`
 			};
 		},
 		presentCall: (args) => ({
@@ -1245,12 +1250,29 @@ export function apply(ctx, config = {}) {
 		});
 
 		// 3. Der Hinweis im Systemprompt: warten statt Runden verbrennen.
+		// 2026-12-22 nachgeschärft auf Anordnung des Menschen: der Zwang zur
+		// Nutzung ist jetzt explizit, der Entscheidungsprozess ist verpflichtend.
 		const abAbschnitt = ctx.systemPrompt.section({
 			name: "tool:goal-await",
 			order: ctx.systemPrompt.getSectionOrder("TOOL_GOAL") + 1,
 			text: [
-				"## Warten ohne Rundenverbrauch",
-				`Wenn ein Ziel auf eine fremde Zutat wartet (Messbericht eines Teammates, Antwort des Menschen, fertige Team-Aufgabe), rufe \`${WERKZEUG}\` auf, statt deinen Zug nur zu beenden. Das Ziel wird dann entwaffnet und verbraucht keine Runden; die passende Nachricht — oder eine Team-Aufgabe, die auf \`completed\` geht — schaltet es von selbst wieder scharf. Nenne mit \`von\` den Absender, auf den du wartest, sonst weckt dich jede Nachricht. Alles, was du in diesem Zug noch selbst tun kannst, tust du vorher — das Werkzeug ist kein Freifahrtschein zum Abgeben.`
+				"## Warten ohne Rundenverbrauch — VERPFLICHTEND",
+				"",
+				`**Die eiserne Regel:** Wenn du auf eine fremde Zutat wartest — die Nachricht eines Teammates, die Antwort des Menschen, eine fertige Team-Aufgabe, das Ergebnis eines Hintergrundjobs — dann MUSST du \`${WERKZEUG}\` aufrufen, bevor du deinen Zug beendest. Das Ziel wird dann entwaffnet und verbraucht KEINE Runden; die passende Zutat schaltet es von selbst wieder scharf.`,
+				"",
+				`**Der Entscheidungsprozess ist verpflichtend.** Bevor du deinen Zug beendest, stelle dir diese Fragen in dieser Reihenfolge:`,
+				"",
+				`1. **Habe ich noch einen Auftrag offen, den ich selbst ausführen kann?** (Nicht "irgendwas Interessantes" — einen echten, bereits beauftragten Auftrag.) → Wenn ja: Arbeite ihn ab. Das ist NICHT "weitermachen", das ist Arbeit.`,
+				`2. **Warte ich auf eine fremde Zutat?** (Nachricht, Task, Job, Freigabe — etwas, das NICHT in diesem Zug entsteht.) → Wenn ja: Rufe \`${WERKZEUG}\` auf. **SOFORT. Ohne weitere Messungen, Reports oder Zusammenfassungen.** Das Weitermachen ist Warten — und Warten verbrennt Token auf einer einzelnen GPU, ohne Mehrwert.`,
+				`3. **Beides verneint?** (Kein Auftrag offen, keine Dependency.) → Dann beende deinen Zug still. Aber prüfe ehrlich: Gibt es wirklich nichts?`,
+				"",
+				`**Warum das verpflichtend ist:** Alles läuft lokal auf einer einzelnen GPU. Goal-Runden und Token, die ohne Fortschritt verbraucht werden, sind verschwendete Rechenzeit. Niemand bekommt Lob fürs unnötige Verbrennen. \`${WERKZEUG}\` existiert GENAU dafür: es entwaffnet das Ziel, damit keine weiteren Runden laufen, bis die Zutat ankommt.`,
+				"",
+				`**Nenne mit \`von\` den Absender**, auf den du wartest (z. B. \`von: "doku-graph-experte"\`), sonst weckt dich jede Nachricht. Der Zweck: Nur die Zutat, auf die du wirklich wartest, schaltet das Ziel wieder scharf — nicht das erste, das hereinkommt.`,
+				"",
+				`**Ausnahme (selten, muss begründet sein):** Du hast ECHTE, bereits beauftragte Parallelarbeit, die du in diesem Zug erledigen kannst, während du wartest. Aber: Als Abteilungsleiter (Lead) hast du KEINE eigene Detailarbeit — die machen deine Experten. Also gilt für dich fast immer Regel 2.`,
+				"",
+				`**Dauer spam ist verboten:** Rufe \`${WERKZEUG}\` nur auf, wenn du wirklich auf eine konkrete Zutat wartest. Nicht als Füllwerkzeug, nicht "zur Sicherheit", nicht weil du gerade nichts zu tun hast ohne echten Auftrag.`
 			].join("\n")
 		});
 
