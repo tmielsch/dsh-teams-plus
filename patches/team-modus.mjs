@@ -685,9 +685,11 @@ export const HINWEIS_OHNE_ZIELBRIEF =
 
 /** Der Hinweis, den `send_message` im Team-Modus bekommt. */
 export const HINWEIS_SEND_MESSAGE =
-	"Team mode: send_message is not available here. To give a teammate WORK, use give_task (it needs a goal brief and a round limit). " +
-	"To ASK a teammate or the human something, use ask_question (it needs no goal and is answered quietly). Your supervisor receives your " +
-	"closing report through goal_report and update_goal complete, not through send_message.";
+	"Team mode: send_message is not available here. The four channels are fixed — do not look for a fifth. " +
+	"To give a teammate WORK, use give_task (it needs a goal brief and a round limit). " +
+	"To ASK a teammate or the human something, or to WAKE a resting teammate, use ask_question (it needs no goal and is answered quietly). " +
+	"To report a result upward, use goal_report before update_goal(complete). Task updates go through team_task_*. " +
+	"There is no channel for confirmations, thanks or 'received' — those are noise, not messages.";
 
 /** Ist das eine Nachricht des Menschen (Eingabe des Menschen, nicht eines Agenten oder Plugins)? */
 export function istMenschlicheNachricht(nachricht) {
@@ -771,13 +773,21 @@ const BESCHREIBUNG_AUFTRAG = [
 	"",
 	"`zielbrief` is mandatory and must stand on its own: purpose, subject (paths, numbers), limits, instructions, acceptance (measurement and target value), reporting duties. `maxrunden` is the upper bound of work rounds. `aufgabenliste` (optional) holds the todo items the recipient should create first.",
 	"",
-	"It fails with a clear message when the brief or the round limit is missing, when the recipient is not one of your direct teammates, is not running, already has a goal, or is currently talking to the human."
+	"It fails with a clear message when the brief or the round limit is missing, when the recipient is not one of your direct teammates, is not running, already has a goal, or is currently talking to the human.",
+	"",
+	"CHANNEL DISCIPLINE (measured 2026-12-23): give_task is the ONLY channel for work. A resting (inactive) teammate usually still gets woken by it — but when it reports 'could not be woken', do NOT give up and do NOT work around it: send ask_question first (it resumes a resting teammate), then call give_task again. Never use send_message for work — it is blocked in Team mode, and the four channels are fixed.",
+	"",
+	"After give_task succeeds, END YOUR TURN. Do not poll, do not send a follow-up, do not confirm. The recipient reports back on its own; you are woken by its goal_report."
 ].join("\n");
 
 const BESCHREIBUNG_FRAGE = [
 	"Ask a teammate or the human something. No goal is needed and nothing is reported upward: the question is delivered quietly, the answer comes back as a message.",
 	"",
-	"`empfaenger` is a teammate name, `lead`, or `mensch`. A question to `mensch` is recorded for the human (the team overview shows it later); after asking, call await_goal_dependency so your goal waits without burning rounds. A teammate who is currently talking to the human cannot be asked."
+	"`empfaenger` is a teammate name, `lead`, or `mensch`. A question to `mensch` is recorded for the human (the team overview shows it later); after asking, call await_goal_dependency so your goal waits without burning rounds. A teammate who is currently talking to the human cannot be asked.",
+	"",
+	"CHANNEL DISCIPLINE: ask_question is for QUESTIONS ONLY — it never carries work. Work goes through give_task. If give_task reported 'could not be woken', ask_question is also the wake path: a question resumes a resting teammate, then call give_task again.",
+	"",
+	"After ask_question, END YOUR TURN. Do not poll for the answer and do not send a reminder; the answer arrives as a message and wakes you."
 ].join("\n");
 
 /** Baut `give_task`. */
@@ -909,15 +919,32 @@ export function uebernehmeGespraech(agent, nachricht, umgebung, aktion, zustand)
 	if (!istMenschlicheNachricht(nachricht)) return { uebernommen: false, grund: "keine Nachricht des Menschen" };
 	if (istWurzel(umgebung.agenten, agent)) return { uebernommen: false, grund: "Wurzelsitzung" };
 	if (!istTeamModus(agent, umgebung)) return { uebernommen: false, grund: "kein Team-Modus" };
-	if (zustand.has(agent.id)) return { uebernommen: false, grund: "schon übernommen" };
+	// Freigabe: Der Mensch schreibt dem bereits übernommenen Mitglied WIEDER.
+	// Dann wird der Takeover aufgehoben: das Ziel wieder scharf geschaltet, der Lead
+	// informiert. Das ist der Weg, den der Mensch beschrieben hat (2026-12-22):
+	// "Wenn die Session dir schreibt und fragt, dann solltet ihr natürlich kommunizieren
+	// können. Was ich vermeiden will, ist wir gleichzeitig mit dem subagent schreiben.
+	// Aber ein harter lock ist leider wohl nicht die richtige wahl."
+	if (zustand.has(agent.id)) {
+		const eintrag = zustand.get(agent.id);
+		zustand.delete(agent.id);
+		sichereUebernahmen();
+		try {
+			const ziel = aktion.ziel(agent);
+			if (ziel !== undefined && ziel.phase === "paused") {
+				aktion.resume(agent, { id: ziel.id, revision: ziel.revision });
+			}
+		} catch (fehler) { protokolliere(`warn Freigabe-Resume gescheitert agent=${agent.id}: ${fehler instanceof Error ? fehler.message : String(fehler)}`); }
+		aktion.melde(agent, `Mensch hat ${eintrag.name} freigegeben — das Mitglied arbeitet weiter.`);
+		protokolliere(`freigegeben durch zweite menschliche Nachricht agent=${agent.id} name=${eintrag.name} ziel=${eintrag.zielId}`);
+		return { uebernommen: false, grund: "freigegeben durch zweite menschliche Nachricht" };
+	}
 	const ziel = aktion.ziel(agent);
 	if (ziel === undefined || ziel.phase !== "active") return { uebernommen: false, grund: "kein laufendes Ziel" };
-	aktion.disarm(agent);
+	// KEIN Hard-Stop mehr: Takeover setzt nur das Flag, disarmt und pausiert NICHT.
+	// Der Agent läuft weiter, hält die Fresse (weil das Flag gesetzt ist), und macht
+	// await_goal_dependency, wenn er nichts zu tun hat.
 	const eintrag = { id: agent.id, name: aktion.name(agent), zielId: ziel.id, seit: new Date().toISOString(), pauseOffen: false };
-	if (aktion.laeuft(agent)) eintrag.pauseOffen = true;
-	else {
-		try { aktion.pause(agent, { id: ziel.id, revision: ziel.revision }); } catch (fehler) { protokolliere(`warn Pause nach Übernahme gescheitert agent=${agent.id}: ${fehler instanceof Error ? fehler.message : String(fehler)}`); }
-	}
 	zustand.set(agent.id, eintrag);
 	aktion.melde(agent, `Mensch hat Kommunikation mit Agent ${eintrag.name} übernommen, stand by`);
 	protokolliere(`uebernommen agent=${agent.id} name=${eintrag.name} ziel=${ziel.id} laeuft=${eintrag.pauseOffen}`);
@@ -1066,6 +1093,7 @@ export function apply(ctx, optionen = {}) {
 					ziel: (a) => ctx.goals.get(a),
 					disarm: (a) => ctx.goals.disarm(a),
 					pause: (a, ref) => ctx.goals.pause(a, ref),
+					resume: (a, ref) => ctx.goals.resume(a, ref),
 					laeuft: (a) => a.status === "running",
 					name: (a) => nameDesMitglieds(a),
 					melde: (a, text) => { stelleZu(a, text, nachrichtenBaustein); }
@@ -1112,13 +1140,9 @@ export function apply(ctx, optionen = {}) {
 			try {
 				const eintrag = uebernahmen.get(agent?.id);
 				if (eintrag === undefined || eintrag.pauseOffen !== true || status === "running") return;
-				const ziel = ctx.goals.get(agent);
+				// Kein pauseOffen mehr — das Flag ist nur noch ein Hinweis, es pausiert nichts.
 				eintrag.pauseOffen = false;
 				sichereUebernahmen();
-				if (ziel !== undefined && ziel.phase === "active" && ziel.id === eintrag.zielId) {
-					ctx.goals.pause(agent, { id: ziel.id, revision: ziel.revision });
-					protokolliere(`pause nachgeholt agent=${agent.id} ziel=${ziel.id}`);
-				}
 			} catch (fehler) { melden("warn", `agent/status: ${fehler instanceof Error ? fehler.message : String(fehler)}`); }
 		}));
 
