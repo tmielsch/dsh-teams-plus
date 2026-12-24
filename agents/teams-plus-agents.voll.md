@@ -474,6 +474,11 @@ Tool-Aufruf → der Zug ist nicht beendet, das Ziel ist wieder armed, die Runden
 „Ich beende meinen Zug" schreibt und danach etwas aufruft, hat seinen Zug nicht beendet — er hat
 nur behauptet, es zu tun.
 
+### 7j. Blocker nach Unterbrechung: der Memory-Zustand ist maßgeblich, nicht UI oder alte Dateien
+
+1. **Vor jeder Handlung an einem Teammitglied dessen echten Status prüfen** (`list_agents`/`team_stand`) — nicht der UI-Glanz („busy"), nicht eine alte Datei.
+2. **Ein Blocker auf erledigter Arbeit ist veraltet: freigeben** (Takeover-Eintrag entfernen, pauseiertes Ziel fortsetzen) — das Mitglied soll neue Arbeit annehmen können.
+
 ### 8. Der Team-Modus
 
 *Dieser Abschnitt beschreibt das Plugin-Modul `team-modus` (Bundel 0.8.5). Was dort steht, ist gebaut und in der Probe-Instanz gemessen; was nicht gemessen oder nicht gebaut ist, steht ausdrücklich dabei.*
