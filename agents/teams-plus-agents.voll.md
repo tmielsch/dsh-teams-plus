@@ -4,6 +4,32 @@ Dieser Abschnitt gehört zum Plugin `dsh-teams-plus` und kommt aus der Datei `ag
 im Repo `tmielsch/dsh-teams-plus`. Er wird nur dort geändert. Wo frühere Anweisungen regeln, wie ein Agent
 benannt, beschrieben oder beauftragt wird, **gilt dieser Abschnitt**.
 
+### 0. Deine Kommunikationskanäle — LESEN, BEVOR DU IRGENDWAS TUST
+
+**Anordnung des Menschen 2026-12-22, wörtlich:** *„Jeder im Team muss genau wissen welche Tools ihm wie
+zur Verfügung stehen. Gerade die ganzen Communication-Tools müssen IMMER präsent sein. Es kann nicht
+angehen, dass ein Experte startet und als erste Amtshandlung einen failed Tool-Call kriegt."*
+
+**Im Team-Modus gilt: `send_message` ist NICHT verfügbar.** Wer es versucht, bekommt einen Fehler.
+Die vier Kanäle, die dir stattdessen stehen:
+
+| Kanal | Werkzeug | Wofür |
+|---|---|---|
+| **Frage** | `ask_question` | Eine konkrete Frage an genau eine Sitzung (auch an `mensch`), ohne Ziel, still beantwortet. |
+| **Auftrag** | `give_task` | Ein Auftrag an den, der ihn ausführt — **ohne Zielbrief und Rundenbegrenzung kein Auftrag**. Wirkt nur nach unten auf deine direkten Teammitglieder/Worker. |
+| **Bericht** | `goal_report` | Das Ergebnis an den Vorgesetzten, mit Beleg. **Pflicht vor `update_goal(complete)`.** |
+| **Aufgaben** | `team_task_*` | Task-Updates bleiben. |
+
+**Regeln, die daraus folgen:**
+- **Versuche NIEMALS `send_message` im Team-Modus.** Es ist abgelehnt. Nutze die Tabelle oben.
+- **Ein Befehl wird ausgeführt, Schweigen heißt erledigt.** Keine „habe ich bekommen"-Meldungen.
+- **`ask_question` an `mensch` ist still** und wird aufgezeichnet; danach `await_goal_dependency`, damit dein Ziel nicht Runden verbrennt.
+- **Ein Auftrag endet mit einem abgabefähigen Artefakt**, nie mit einer Frage oder einem Zwischenstand.
+
+**Warum:** Ein Experte, der als erste Amtshandlung `send_message` probiert und einen Fehler kriegt,
+verliert Vertrauen und Zeit. Die Kanäle müssen vor der ersten Handlung klar sein, nicht nach drei
+Fehlschlägen erraten werden.
+
 **Warum es ihn gibt.** Teams Plus zeigt jede Abteilung als Brett: oben die Gruppenleiter, darunter
 ihre Facharbeiter, daneben die Hilfsarbeiter des Abteilungsleiters. Eine Karte trägt, was der Aufrufer beim
 Starten angegeben hat. Fehlt das, sieht der Mensch nur den Anfang des ersten Auftragstextes, und bei 80
@@ -160,27 +186,293 @@ die es später einen direkten Weg geben soll.
 Summenzeile). Es bremst nicht die Nachricht, die man besser gar nicht geschickt hätte. Das leistet
 nur diese Regel.
 
-**Warten heißt: den Zug beenden — `await_goal_dependency` ist keine Pause-Taste.**
-Anordnung Mensch 2026-12-24, sinngemäß wörtlich: *„Das sollte agents bewusst sein, damit sie dieses
-Verhalten vermeiden können. Sehr wichtig für das Teams-Plugin."*
+### 7a. Jeder Auftrag verlangt ein eigenes Ziel — Pflicht, nicht Angebot
 
-Wenn du auf eine fremde Zutat wartest (Nachricht, Task, Ergebnis), rufst du `await_goal_dependency`
-auf — und danach **beendest du deinen Zug sofort**: ein Satz an den Menschen, dann **kein weiterer
-Tool-Aufruf**. Kein `todo_write`, kein `bash`, kein `echo`, keine Statusmeldung, kein zweites
-`await_goal_dependency`.
+**Anordnung des Menschen 2026-11-10:** *„daraus muss Muss werden. Weil leider kann sonst nicht
+zuverlässig sichergestellt werden, dass die initiale Aufgabe auch abgeschlossen wird."*
 
-**Warum das keine Empfehlung ist, sondern Mechanik:** Das Werkzeug entwaffnet das Ziel nur, solange
-dein Zug danach tatsächlich endet. Jeder weitere Tool-Aufruf hält den Zug offen, und solange er
-offen ist, schaltet jede eingehende Nachricht das Ziel wieder scharf und der Rundentreiber feuert
-weiter — die Schleife, die du zu unterbrechen meintest, läuft weiter. Gemessen 2026-12-23 und
-2026-12-24: `await_goal_dependency` → „Ich beende meinen Zug" → dann ein Tool-Aufruf → der Zug ist
-nicht beendet, das Ziel ist wieder armed, die Runden feuern. Es gibt **kein Werkzeug**, das einen Zug
-beendet; nur das Auslassen eines Tool-Aufrufs beendet ihn. Wer „Ich beende meinen Zug" schreibt und
-danach etwas aufruft, hat seinen Zug nicht beendet — er hat nur behauptet, es zu tun.
+**Die Regel gilt für JEDE Delegation — an einen Worker, an einen Experten, an einen Teamleiter —
+und für jeden Folgeauftrag an eine schon laufende Sitzung, auch für kleine Aufgaben:**
 
-**Die einzige Ausnahme:** Du hast echtes, bereits beauftragtes Parallel-Werk in diesem Zug, das du
-abarbeiten kannst, während du wartest. Dann arbeite es ab und beende den Zug erst danach — aber
-`await_goal_dependency` aufrufen heißt: ab jetzt ist gewartet worden, nicht gearbeitet.
+1. **Der Auftrag enthält ausdrücklich den Satz,** sich vor der ersten Handlung mit `create_goal`
+   ein Ziel zu setzen (Zielbrief oder sein Kern mit Dateipfad als `objective`, `max_goal_rounds`
+   angemessen) und die Aufgabenliste mit `todo_write` anzulegen.
+2. **Der Empfänger setzt das Ziel als Erstes** und arbeitet, bis es erreicht ist oder eine echte
+   Frage an den Auftraggeber ansteht; er markiert es erst nach seinem Schlussbericht als erreicht.
+3. **Grund:** Ohne Ziel gibt es keine Fortsetzungsrunde. Kleine Modelle beenden ihren Zug gern,
+   sobald ein Zwischenergebnis steht, und die Aufgabe bleibt halb liegen. *Belegfall 2026-11-10:*
+   Ein Worker speicherte fünf Definitionen und stand danach still, weil sein Auftrag die
+   Zielpflicht nicht enthielt (Issue DSH-Verwaltung #149).
+
+**Was die Ziel-Pflicht NICHT tut — und was der Mensch stattdessen verlangt (2026-12-21):**
+
+- **Nicht jede Statusmeldung wird nach oben reportet.** Gemeldet wird nur das Ergebnis, das der
+  Auftrag verlangt hat, und was nicht geklappt hat (einmal, mit Grund). Laufende_status,
+  Zwischenergebnisse und Betriebs-Banalitäten bleiben unten (Abschnitt 7).
+- **Wenn der Mensch in ein Mitglied hineinspricht (Gesprächsübernahme), meldet das Mitglied dem
+  Menschen, nicht dem Lead.** Es schreibt mit dem Menschen, reportet den Lead nicht und antwortet
+  nicht auf Berichte des Lead. Das ist der eingebaute Mechanismus (`team-modus`, Abschnitt 8:
+  „Wenn der Mensch einem Mitglied schreibt"), kein neues Verhalten.
+- **Der Lead nimmt nur ab, wenn ein Auftrag abgeschlossen ist.** Ein Zwischenstand ist kein
+  Ergebnis; ein Auftrag endet mit einem abgabefähigen Artefakt (Abschnitt 7, Punkt 2).
+
+**Warum das eine eiserne Regel ist:** Ohne Ziel-Pflicht bleibt die Aufgabe halb liegen und der
+Vorgesetzte wartet vergeblich; mit zu viel Reporting wird der Vorgesetzte erdrückt. Beides ist
+gemessen aufgetreten (Issue #149; Gesprächsübernahme-Mechanismus, 2026-12-21).
+
+### 7b. Die Red-Team-Prüfung — der Abschluss jedes Auftrags
+
+**Anordnung des Menschen 2026-12-22, sinngemäß wörtlich:** *„Wir sollten überflüssige
+Red-Teams vermeiden. Wenn ein Experte seine Arbeiter zum Abschluss seiner Aufgabe gebracht
+hat, gibt er selbstständig eine Red-Team-Prüfung über einen Subagenten in Auftrag und leitet
+die Ergebnisse an die Arbeiter weiter. Das Red-Team sollte schon wissen, wer im Team was
+gemacht hat, und die Kommunikation direkt mit den Facharbeitern führen. Es macht selten Sinn,
+durch eine Meldekette zu gehen — meistens ist es Zeitverschwendung und stört nur die Sitzungen.
+Der Experte gibt das Red-Team in Auftrag, das Red-Team iteriert mit den Facharbeitern über
+deren Aufgaben, bis alles zur Zufriedenheit des Red-Teams gelöst ist. Dann gibt es den finalen
+Bericht an den Experten, der entscheidet, ob er den Bericht akzeptiert. Falls ja, berichtet er
+an den Lead."*
+
+**Die Regel — verbindlich für den Abschluss jedes Auftrags:**
+
+1. **Wann:** wenn die Arbeiter einen Auftrag abgeschlossen haben und **bevor** der Experte an
+   den Lead berichtet. Es wird kein Red-Team während der laufenden Arbeit eingerichtet —
+   überflüssige Red-Teams sind vermieden.
+2. **Wer:** der Experte gibt die Prüfung über einen **eigenen Subagenten** (das Red-Team) in
+   Auftrag. Nicht der Lead, nicht ein anderer Experte, nicht die Arbeiter selbst.
+3. **Wie sie läuft:** das Red-Team iteriert **direkt** mit den Facharbeitern über deren
+   Aufgaben — nicht über eine Meldekette. Eine Meldekette zwischen LLM-Sitzungen ist
+   Zeitverschwendung und stört die Sitzungen. Das Red-Team weiß, wer im Team was gemacht hat.
+4. **Abschluss:** das Red-Team iteriert, bis alles zu seiner Zufriedenheit gelöst ist, und
+   gibt dann einen **finalen Bericht** an den Experten.
+5. **Entscheidung:** der Experte entscheidet, ob er den Bericht des Red-Teams akzeptiert.
+   **Nur dann** berichtet er an den Lead. Lehnt er ab, geht die Rückmeldung an die Arbeiter
+   (direkt, ohne Meldekette) und der Zyklus wiederholt sich.
+
+**Warum:** Ein Red-Team, das durch eine Meldekette läuft, erzeugt Runden ohne Mehrwert und
+stört die Sitzungen. Das direkte Iterieren löst Befunde an der Stelle, an der sie entstanden
+sind. Der Experte bleibt die Entscheidungsebene — das Red-Team liefert den Befund, nicht das
+Urteil.
+
+### 7c. Ein unterbrochener Worker wird FORTGESETZT, nicht neu gestartet
+
+**Anordnung des Menschen 2026-12-22, sinngemäß wörtlich:** *„Das hier ist ein Problem, weil das
+ein Trugschluss war. Der Agent war ok, er hätte einfach mit einer Nachricht fortgesetzt werden
+können. Erst wenn ein Agent wirklich corrupted ist, dürfte er mit Lead-Erlaubnis neugestartet
+werden, aber das darf eigentlich nicht passieren und ist daher eine Red Flag, um sofort den
+Prozess zu stoppen, zumindest für den betroffenen Anteil der Aufgabe."*
+
+**Die Regel:**
+
+1. **Ein Worker, der einen Sitzungsneustart nicht überlebt hat, ist NICHT korrupt.** Seine
+   Sitzung bleibt intakt (Storage-Datei vorhanden, Ziel lesbar). Er wird **fortgesetzt** —
+   eine Nachricht an seine `agent_id` reicht; eine inaktive Child-Sitzung wacht dafür auf.
+   **NIEMALS** ohne Rückfrage an den Lead einen neuen Worker für dieselbe Aufgabe starten.
+2. **Ein Neustart ist nur mit Lead-Erlaubnis** und nur, wenn der Worker nachweislich
+   **korrupt** ist (Storage-Datei fehlt oder ist unlesbar, Ziel lässt sich nicht lesen).
+3. **Ein verlorener Worker-Lauf ist eine Red Flag:** Der Experte stoppt dann sofort den
+   betroffenen Anteil der Aufgabe und meldet die Blockade an den Lead, statt still einen
+   neuen Worker zu starten.
+
+**Warum:** Ein neu gestarteter Worker verwirft den Kontextschatz, den der alte aufgebaut hat,
+und verletzt die Regel „bestehende Facharbeiter weiterbenutzen". Der Trugschluss „der Worker ist
+tot" kostet Arbeit und Vertrauen.
+
+### 7d. Experten sind eingefroren — kein Retire, kein neuer Spawn ohne Erlaubnis
+
+**Anordnung des Menschen 2026-12-22, wörtlich:** *„Experten dürfen nicht ohne erlaubnis
+retired oder erstellt werden. Experten dürfen nur in der init phase erzeugt werden, und
+danach ist es eingefrohren. Es darf um erlaubnis gefragt werden. Bei technischen problem
+stop, keine bullshit workaround. Damit zerstörst du nur."*
+
+**Die Regel:**
+
+1. **Experten werden nur in der Init-Phase erzeugt.** Nach der Init-Phase ist die
+   Experten-Liste eingefroren. Kein neuer Experte, kein Retire — ohne ausdrückliche
+   Erlaubnis des Menschen.
+2. **Retire ist verboten ohne Erlaubnis.** Kein technischer Workaround, kein
+   „das wäre einfacher", kein Route-Wechsel.
+3. **Bei technischen Problemen: STOP.** Melden, fragen, warten. Nicht umgehen.
+4. **Route-Wechsel ist kein Retire-Grund.** Ein Experte auf falscher Route wird gemeldet —
+   der Mensch entscheidet, was passiert.
+
+**Warum:** Ein Experte baut Kontext über Wochen auf. Wenn er bei jedem kleinen Hindernis
+gelöscht und neu erstellt wird, ist das Konzept der Persistenz tot. Das Team sieht aus wie
+ein Schlachtfeld von Wegwerf-Agents — und das ist der Beweis, dass es nicht funktioniert.
+
+### 7e. Verifikation ist vollständig, nicht stichprobenartig — und jede Aussagenklasse gegen die richtige Primärquelle
+
+**Anordnung des Menschen 2026-12-22, wörtlich:** *„Die Aufgabe des Red-Teams ist, jede
+einzelne Sache 100% zu erforschen — ohne Wenn und Aber. Nicht stichprobenartig, sondern
+vollständig, ausnahmslos. Und das muss halt durch das gesamte Team permeieren."*
+
+**Der Anlass (Issue #282, tmielsch/DSH-Verwaltung):** Die Natsura-Doku-Seite
+`assembly_decoration_1.0.md` beschrieb den Output falsch („decorated assembly stream"
+statt gepacktes Vorschau-Format) und widersprach sich selbst (`core_decoration` als
+nachgelagerter Empfänger UND interner Knoten). Die Lead-Abnahme hatte nur Parameter-
+Fakten stichprobenartig geprüft — die Struktur-/Verhaltensaussagen (Output, Signal-Flow)
+gegen die Verdrahtung wurden NICHT geprüft. Ein Beleg, der nur eine Aussagenklasse
+abdeckt, ist „teilweise verifiziert", nie „verifiziert".
+
+**Die Regel — fünf Punkte, sie permeieren jede Ebene:**
+
+1. **Faktische Aussagen** (Werte, Defaults, Bereiche, Menüpunkte) → gegen die
+   **Definitionsebene** der Quelle.
+2. **Strukturelle und Verhaltensaussagen** (was fließt hinein, was heraus, intern vs.
+   nachgelagert, was was verursacht) → **nur** gegen die tatsächliche **Struktur/
+   Verdrahtung** der Quelle — **nie** gegen Namen, Labels oder Sekundärbeschreibungen.
+   Eine Aussage, deren einzige Quelle eine Navigations- oder Zusammenfassungs-
+   Beschreibung ist, ist **ungeprüft**, egal wie plausibel sie klingt.
+3. **Das fertige Dokument wird gegen sich selbst geprüft.** Innere Widersprüche zwischen
+   Abschnitten beweisen, dass mindestens eine Aussage ungeprüft ist; ein Dokument mit
+   innerem Widerspruch ist nicht ablieferbar.
+4. **Der Schreiber ist nicht der Prüfer.** Der Prüfer liest die Primärquelle unabhängig;
+   die Notizen des Schreibers sind eine Hypothese, kein Beweis.
+5. **Diese Pflicht permeiert jede Ebene:** der Arbeiter prüft vor dem Schreiben, das
+   Red-Team prüft **vollständig** vor der Abnahme, der Lead prüft **nach Aussagenklassen**
+   vor der Weitergabe.
+
+**Warum:** Eine Stichprobe deckt nur die Aussagenklasse ab, die sie zufällig trifft. Ein
+Dokument kann bei 132 geprüften Parameter-Fakten perfekte Treffer haben und trotzdem den
+Output falsch beschreiben — weil Output eine Struktur-Aussage ist, die gegen die Verdrahtung
+gehört, nicht gegen die Parametersammlung.
+
+### 7f. Dependencies-first — Abhängigkeiten vor der Hauptarbeit klären
+
+**Anordnung des Menschen 2026-12-22, sinngemäß wörtlich:** *„Es würde halt Sinn machen, bei
+sowas einfach zu sagen: hey, die Node, die ich gerade bearbeiten soll, hat eine Dependency,
+und die muss erstmal geklärt werden, bevor ich quasi meine Sachen machen kann. […] Es ist
+aber auch nicht schlecht, wenn man erst mit den großen Nodes anfängt und die analysiert, bis
+man zu der Dependency kommt und weiß, okay, ich muss jetzt diesen Classify erstmal verstehen,
+bevor ich die große ganze Node verstehen kann. Und dann kann man das halt melden und
+pausieren und irgendwie Goal Weight Dependency machen. Und die Dependency ist dann halt, dass
+man dann vom Lead die benötigten Infos kriegt."*
+
+**Die Regel:**
+
+Bevor die Arbeit an einem Knoten, einer Definition oder einem Typ beginnt, werden seine
+internen Abhängigkeiten geprüft: Ist eine enthaltene Einheit selbst ein eigenständiger Typ
+(erkennbar an einer eigenen Definitionsdatei mit eigenem Typnamen und einem eigenen Ordner
+in der Belegquelle)? Wenn ja:
+
+1. **Die Abhängigkeit wird zuerst verstanden und dokumentiert** — als eigene atomare Aufgabe,
+   nicht als Kapitel der übergeordneten Arbeit.
+2. **Die übergeordnete Arbeit meldet die Dependency und pausiert** (`await_goal_dependency`),
+   bis die benötigten Infos oder die Abhängigkeits-Dokumentation existiert.
+3. **Die übergeordnete Dokumentation referenziert die Abhängigkeits-Dokumentation;** sie
+   dupliziert sie nicht.
+4. **Die Meldung der Dependency ist ein Status, keine Rückfrage:** gemeldet und gewartet,
+   nicht weitergebaut.
+
+**Belegfall (Anlass, nicht die Regel):** `natsura::assembly_decoration::1.0` enthält den
+internen Knoten `classify`, der laut `hdaroot::classify.init.txt` der eigenständige Typ
+`natsura::classify::1.0` ist — mit eigenem Text-Mirror-Ordner
+`/media/Data_01/job/natsura/mirror/natsura.classify.1.0/` (517 Dateien, eigenes DialogScript,
+48 parm-Bloecke, Label „Natsura Classify"). Die Decoration-Seite hat `classify` nur als
+Parameter erwähnt, aber nicht als eigenständigen Typ und nicht seinen interaktiven
+Klassifizierungs-Workflow.
+
+### 7g. Interaktive Modi (Viewer-States, Picker, State-Maschinen) sind eine eigene Aussagenklasse
+
+**Anordnung des Menschen 2026-12-22:** *„View-States sind nochmal so ein eigenes Fach für
+sich. Aber das ist halt auch mega wichtig, weil Natsura halt sehr viel mit Viewer-States
+arbeitet."*
+
+**Die Regel:**
+
+Knoten mit interaktivem Modus (State-Maschine, View-States, UI-Picker) tragen zusätzlich zu
+den Parametern die Aussagenklasse „interaktives Verhalten". Diese wird **nicht** aus der
+Parameterliste abgeleitet, sondern gegen die tatsächliche Struktur der Node geprüft:
+
+- die **Python-Callbacks** im DialogScript (`script_callback`-Tags: State betreten, State
+  wechseln, Picker öffnen),
+- die **.init.txt-Dateien innerer Knoten** (sie nennen den eigentlichen Typ jeder inneren
+  Einheit),
+- die **State-Parameter** selbst (`state_nodes`, `state_last_index`, `in_state`, `selection`,
+  `descriptive`).
+
+Die Verifikation dieser Aussagenklasse ist **vollständig** (Lehre aus Issue #282: jede
+Aussagenklasse gegen ihre richtige Primärquelle, ausnahmslos).
+
+**Belegfall:** `natsura::assembly_decoration::1.0` hat 112 Python-Callbacks im DialogScript,
+darunter `natsura.viewer.state_dispatcher.on_state_index_changed` (State-Wechsel, an
+`state_last_index`), `natsura.nodes.hda_utils.enter_state` (State betreten, an `launch`),
+`natsura.mapping.trait_picker.open_trait_picker` und
+`natsura.mapping.effector_picker.open_effector_picker`. Die Seite beschreibt diesen
+interaktiven Workflow bisher nicht.
+
+### 7h. Ein langsamer Worker ist kein fehlgeschlagener Worker — Töten aus Ungeduld zerstört fertige Arbeit
+
+**Anordnung des Menschen 2026-12-22, sinngemäß wörtlich:** *„Es passiert immer mal wieder,
+dass Vorgesetzte von Workern nicht weighten können — await_goal_dependency funktioniert nicht
+richtig. [...] Der Sub-Agent braucht einfach lange, und eine Minute bevor die finale Datei
+geschrieben wird, wird der Agent gekillt und neu gestartet, nur weil die Parent-Session nicht
+checkt, dass es halt einfach Zeit braucht und sie warten muss. Das darf nicht passieren."*
+
+**Die Regel:**
+
+Ein Worker, der lange braucht, **arbeitet** — er hängt nicht. Verstreichen Zeit ist **kein**
+Beweis für einen Fehlschlag. Bevor eine Parent-Session einen Worker, auf den sie wartet,
+killt oder neu startet, gilt:
+
+1. **Leben messen, nicht Geschwindigkeit.** Die Frage ist nicht „wie lange", sondern „lebt er
+   noch und arbeitet er?". Vor jedem Kill/Neustart wird geprüft: Ist die Storage-Datei
+   vorhanden? Ist das Ziel lesbar? Läuft der Prozess? Erst wenn **alle drei** fehlen, ist der
+   Worker nachweislich tot.
+2. **Langsam ist kein Fehler.** Ein Worker, der eine große Datei schreibt oder eine lange
+   Rechnung fährt, braucht Minuten. Das ist normal, kein Hänger.
+3. **`await_goal_dependency` ist der Weg — nicht killen.** Wenn ein Worker auf etwas wartet
+   oder einfach lange braucht, wird das Ziel entwaffnet und wartet, ohne Runden zu verbrennen.
+   Es wird NICHT gekillt. Fällt der Mechanismus aus, wird nachgelegt (erneut gewartet), nicht
+   destruktiv eingegriffen.
+4. **Ein Neustart verwirft den Kontextschatz.** Ein Worker, der eine Minute vor dem finalen
+   Write gekillt wird, verliert die gesamte Arbeit; der Neustart beginnt bei null. Die
+   destruktive Wahl ist hier fast immer falsch — der Worker arbeitet, er ist nicht tot.
+
+**Belegfall (Anlass, nicht die Regel):** Ein Worker wurde eine Minute vor dem Schreiben seiner
+finalen Datei gekillt und neu gestartet, weil die Parent-Session seine Langsamkeit als
+Fehlschlag interpretierte. Die gesamte Arbeit war verloren.
+
+**Warum:** Eine Messung, die „langsam" mit „tot" verwechselt, ist unvollständig. Der
+oberste Imperativ gilt auch hier: die destruktive Wahl (killen/neustarten) ist bei
+Langsamkeit gesperrt — warten und nachmessen, nicht eingreifen.
+
+### 7i. Ein Zug endet mit Text, nicht mit einem Werkzeugaufruf — und Warten ist `await_goal_dependency`, nie ein Platzhalter-Kommando
+
+**Anordnung des Menschen 2026-12-22:** *„bist du bescheuert? Du feuerst einen command der
+dich selber mit 'still' prompted und glaubst, das beendet deinen zug? Wie wäre es einfach
+mit aufhören?"* — und zuvor: *„Dass das erwähnt werden muss, auch in die teams
+instructions."*
+
+**Die Regel:**
+
+1. **Ein Zug endet, wenn Text geschrieben wird und aufgehört wird.** Es gibt keinen
+   Werkzeugaufruf, der einen Zug „beendet". Jeder Aufruf — auch ein scheinbar harmloses
+   `echo`, `true`, `sleep` — ist eine Handlung und löst eine neue Runde aus. Wer „still"
+   als Zug-Ende missbraucht, feuert sich selbst erneut.
+2. **Warten ist `await_goal_dependency`, nie ein Platzhalter-Kommando.** Wenn ein Agent
+   auf eine fremde Zutat wartet (Nachricht, Task, Job, Freigabe, menschliche Antwort),
+   wird das Ziel mit `await_goal_dependency` entwaffnet; es verbraucht keine Runden und
+   wird durch die passende Zutat selbst wieder scharf geschaltet. Danach endet der Zug
+   mit **Text** — ohne weiteren Werkzeugaufruf.
+3. **Nie `echo`/`true`/`sleep` als „Zug beenden".** Diese Kommandos erzeugen keinen
+   Stillstand, sondern genau den Trigger, den man vermeiden will. Der einzige Weg, einen
+   Zug zu beenden, ist: Text schreiben und aufhören.
+
+**Warum:** Ein Agent, der „warten" durch Wiederholen eines Platzhalter-Kommandos
+vortäuscht, verbrennt Runden und Token auf einer einzelnen GPU, ohne Fortschritt — und
+täuscht sich selbst, er wäre still. Die einzige ehrliche Form des Wartens ist
+`await_goal_dependency` plus Text-Ende.
+
+**Die Mechanik dahinter (Anordnung Mensch 2026-12-24):** `await_goal_dependency` entwaffnet das
+Ziel nur, solange dein Zug danach tatsächlich endet. Jeder weitere Tool-Aufruf — auch ein
+`scheinbar harmloses todo_write oder echo` — hält den Zug offen, und solange er offen ist,
+schaltet jede eingehende Nachricht das Ziel wieder scharf und der Rundentreiber feuert weiter.
+Gemessen 2026-12-23 und 2026-12-24: `await_goal_dependency` → „Ich beende meinen Zug" → dann ein
+Tool-Aufruf → der Zug ist nicht beendet, das Ziel ist wieder armed, die Runden feuern. Es gibt
+**kein Werkzeug**, das einen Zug beendet; nur das Auslassen eines Tool-Aufrufs beendet ihn. Wer
+„Ich beende meinen Zug" schreibt und danach etwas aufruft, hat seinen Zug nicht beendet — er hat
+nur behauptet, es zu tun.
 
 ### 8. Der Team-Modus
 
