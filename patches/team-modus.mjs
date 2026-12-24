@@ -941,10 +941,18 @@ export function uebernehmeGespraech(agent, nachricht, umgebung, aktion, zustand)
 	}
 	const ziel = aktion.ziel(agent);
 	if (ziel === undefined || ziel.phase !== "active") return { uebernommen: false, grund: "kein laufendes Ziel" };
-	// KEIN Hard-Stop mehr: Takeover setzt nur das Flag, disarmt und pausiert NICHT.
-	// Der Agent läuft weiter, hält die Fresse (weil das Flag gesetzt ist), und macht
-	// await_goal_dependency, wenn er nichts zu tun hat.
+	// Hard-Stop zurueckgeholt (Red-Team-Befund F3, 2026-12-24, Anordnung Mensch):
+	// Ohne disarm und Pause bleibt das Ziel active+armed und der Rundentreiber feuert
+	// weiter — das Takeover-Flag haelt dann nur durch Selbstdisziplin des Modells.
+	// Der Mensch darf mit dem Uebernommenen reden; die Semantik ist: Entwaffnung
+	// sofort, Pause sofort wenn ruhig, sonst wenn die laufende Runde zu Ende geht
+	// (agent/status-Handler unten), EINE Meldung nach oben.
+	aktion.disarm(agent);
 	const eintrag = { id: agent.id, name: aktion.name(agent), zielId: ziel.id, seit: new Date().toISOString(), pauseOffen: false };
+	if (aktion.laeuft(agent)) eintrag.pauseOffen = true;
+	else {
+		try { aktion.pause(agent, { id: ziel.id, revision: ziel.revision }); } catch (fehler) { protokolliere(`warn Pause nach Übernahme gescheitert agent=${agent.id}: ${fehler instanceof Error ? fehler.message : String(fehler)}`); }
+	}
 	zustand.set(agent.id, eintrag);
 	aktion.melde(agent, `Mensch hat Kommunikation mit Agent ${eintrag.name} übernommen, stand by`);
 	protokolliere(`uebernommen agent=${agent.id} name=${eintrag.name} ziel=${ziel.id} laeuft=${eintrag.pauseOffen}`);
@@ -1140,9 +1148,14 @@ export function apply(ctx, optionen = {}) {
 			try {
 				const eintrag = uebernahmen.get(agent?.id);
 				if (eintrag === undefined || eintrag.pauseOffen !== true || status === "running") return;
-				// Kein pauseOffen mehr — das Flag ist nur noch ein Hinweis, es pausiert nichts.
+				// Hard-Stop zurueckgeholt (Red-Team-Befund F3, 2026-12-24): die laufende
+				// Runde ist zu Ende — jetzt pausieren und das Flag loeschen.
 				eintrag.pauseOffen = false;
 				sichereUebernahmen();
+				try {
+					const ziel = ctx.goals.get(agent);
+					if (ziel !== undefined && ziel.phase === "active") ctx.goals.pause(agent, { id: ziel.id, revision: ziel.revision });
+				} catch (fehler) { protokolliere(`warn Pause nach Runde-Ende gescheitert agent=${agent.id}: ${fehler instanceof Error ? fehler.message : String(fehler)}`); }
 			} catch (fehler) { melden("warn", `agent/status: ${fehler instanceof Error ? fehler.message : String(fehler)}`); }
 		}));
 
