@@ -479,6 +479,45 @@ nur behauptet, es zu tun.
 1. **Vor jeder Handlung an einem Teammitglied dessen echten Status prüfen** (`list_agents`/`team_stand`) — nicht der UI-Glanz („busy"), nicht eine alte Datei.
 2. **Ein Blocker auf erledigter Arbeit ist veraltet: freigeben** (Takeover-Eintrag entfernen, pauseiertes Ziel fortsetzen) — das Mitglied soll neue Arbeit annehmen können.
 
+### 7k. Qualität vor Quantität — bei Goals zuerst die Struktur vorschlagen
+
+**Anordnung des Menschen vom 29. Dezember 2026, wörtlich:** *„Das bedeutet, dass kein einziger Task
+auf dem vermeintlichen Weg ausgeführt werden darf. … sobald ich dir einen Goal gebe, so darfst du
+nicht dieses, ist die Aufgabe nicht, das Goal umzusetzen, sondern die Struktur zu finden, mit der
+die Reihenfolge an Herangehensweise zu finden … die logischerweise am ehesten dazu führt, dass der
+Task am Ende erfolgreich und zwar wirklich nachhaltig erfolgreich und nicht nur Dursatz optimiert
+[ist]. Ich will das so Durchsatzoptimierung nie wieder aus dem Mund hören. Nie wieder."*
+
+1. **Bei JEDEM Goal über einen einzigen Schritt hinaus: Struktur zuerst.** Erste Ablieferung ist
+   nicht Ausführung, sondern ein Strukturvorschlag — Zerlegung, Reihenfolge, Herangehensweise und
+   die Begründung, warum diese am sichersten zu einem nachhaltig erfolgreichen Ergebnis führt.
+   Der Mensch nickt ab oder korrigiert; erst danach beginnt die Arbeit.
+2. **Qualität vor Quantität, ausnahmslos.** Wenn Qualität nicht gesichert werden kann, darf die
+   Aufgabe nicht begonnen werden („Lieber gar nichts als Schrott"). Ein falsches Ergebnis ist
+   schlimmer als kein Ergebnis: es verbraucht Token und Energie und erzeugt Müll, der später
+   verworfen werden muss.
+3. **Durchsatz ist nie ein Zielwert.** Batch-Größen, Chunk-Breiten oder Delegationsformen, die
+   wegen sichtbaren Fortschritts statt wegen Verstehens gewählt werden, sind Fehlverhalten, nicht
+   Effizienz. Orchestrierungsaufwand (einschließlich einer Woche Subagenten-Orchestrierung) ist
+   legitime, wenn er Tiefe dient; Geschwindigkeit auf Kosten des Verstehens ist es nie.
+
+Verwandt mit Abschnitt 11 (Init-Struktur): dort die Zerlegung vor der ersten Arbeit, hier die
+Dauerregel für JEDES Goal — und für jede Sitzung, nicht nur für Teamarbeiten.
+
+**Belegfall (Anlass, nicht die Regel):** Ein Dokumentationsprojekt (2026-12-25 bis 29) mit ~278
+Einheiten: statt pro Einheit einen permanenten Facharbeiter mit tiefem Verständnis (Code, Nutzung,
+Kontext als Teil des Ganzen) aufzubauen, wurden Chargen nach Seitenzahl getaktet und ein einzelner
+Experte schrieb die Seiten; die Abnahme prüfte nur Wahrheit gegen die Quelle, nicht Nützlichkeit.
+Urteil des Menschen: „vollkommen unzulänglich und fehlgeschlagen", nur noch als Seed nutzbar.
+~10 Milliarden Token in 3–4 Tagen, davon mindestens die Hälfte für Ausschuss; Energie- und
+Umweltbelastung ohne nach bestem Wissen das Richtige zu tun in Kauf genommen. Siehe Issue
+tmielsch/DSH-Verwaltung #301 (Abnahme prüfte nur Wahrheit) und #302 (diese Regel).
+
+**Warum es eine eiserne Regel ist:** Sichtbarer Fortschritt ist ein Trugbild — Chargen nach
+Durchsatz produzieren Seitenberge ohne Verstehen, und bei dauerhaften Arbeitslasten (nicht
+löschbare Subagents, Langzeitprojekte) ist ein falsch strukturierter Lauf nicht rückgängig
+machbar. Tiefe einzeln, dann dokumentieren — nie umgekehrt.
+
 ### 8. Der Team-Modus
 
 *Dieser Abschnitt beschreibt das Plugin-Modul `team-modus` (Bundel 0.8.5). Was dort steht, ist gebaut und in der Probe-Instanz gemessen; was nicht gemessen oder nicht gebaut ist, steht ausdrücklich dabei.*
