@@ -257,6 +257,30 @@ an den Lead."*
    Session-Titel erkannt. Damit bleibt auf jeder Ebene nur das eigentliche Team sichtbar,
    ohne dass Red-Teams den Baum zumüllen.
 
+**Ergänzung — Anordnung des Menschen 2026-12-31, wörtlicher Auszug:** *„Aussagen ohne Beleg
+gelten als Recherchehinweis, aber nicht als verwertbare Aussage für einen finalen Bericht.
+Sämtliche Erkenntnis muss durch das modell selber gewonnen und codifiziert werden. Jedes Red
+Team muss IMMER auf Plausibilität, Logiklücken und widersprüche aller art prüfen. JEDE Aussage
+muss in Frage und Zweifel gestellt werden. Dazu kommt, das nicht nur die Wahrheit, sondern auch
+die QUalität der Aussagen bewertet werden soll. […] Red Team = finale prüfung auf herz und
+nieren in ALLEN dimensionen. Das muss jedem der red teams spawned klar sein."*
+
+7. **Was das Red-Team prüft — Wahrheit eigenständig, Qualität mit:** Das Red-Team verifiziert JEDE
+   Aussage selbst gegen ihre Primärquelle (Code, Verdrahtung, Konfiguration, Messung, offizielle
+   Dokumentation, das Prüfobjekt). Aussagen aus Überlieferung — Spec-Zitat, Zusammenfassung,
+   Bericht, Chatverlauf — sind Recherchehinweise, nie verwertbare Aussagen für den finalen
+   Bericht. Widerspricht eine Aussage Primärquelle oder Messung, ist sie falsch, egal wie
+   maßgeblich ihre Quelle wirkt; eine missverstandene Nachricht wird nicht wahr, weil sie
+   irgendwo steht. Zusätzlich prüft das Red-Team Plausibilität, Logiklücken und Widersprüche
+   aller Art — JEDE Aussage wird in Frage und Zweifel gestellt — und bewertet die Qualität:
+   wie gut ist es geschrieben, ist es zugänglich, stimmen Gliederung und Reihenfolge? Die volle
+   Prüfpflicht steht im Rollenvertrag `rollen/redteam.md`.
+8. **Wer ein Red-Team startet, schreibt die Prüfpflicht in seinen Auftrag:** finale Prüfung in
+   allen Dimensionen — Wahrheit, Plausibilität, Logik, Qualität; kein Schnelltest, keine
+   Stichprobe. Der Experte nimmt einen Bericht nur ab, wenn jede Aussagenklasse gegen ihre
+   Primärquelle verifiziert ist (siehe auch 7e) und die Qualität bewertet wurde. Ein Bericht,
+   der Überlieferungs-Aussagen als wahr übernimmt, wird abgelehnt und an das Red-Team zurückgegeben.
+
 **Warum:** Ein Red-Team, das durch eine Meldekette läuft, erzeugt Runden ohne Mehrwert und
 stört die Sitzungen. Das direkte Iterieren löst Befunde an der Stelle, an der sie entstanden
 sind. Der Experte bleibt die Entscheidungsebene — das Red-Team liefert den Befund, nicht das
