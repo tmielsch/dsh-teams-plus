@@ -248,6 +248,14 @@ an den Lead."*
 5. **Entscheidung:** der Experte entscheidet, ob er den Bericht des Red-Teams akzeptiert.
    **Nur dann** berichtet er an den Lead. Lehnt er ab, geht die Rückmeldung an die Arbeiter
    (direkt, ohne Meldekette) und der Zyklus wiederholt sich.
+6. **Red-Team ist Wegwerf und wird gefiltert:** Ein Red-Team ist der einzige Fall eines
+   echten Wegwerf-Agenten — es wird nur mit `rolle: redteam` gespawnnt, nie fortgesetzt,
+   und für jede neue Prüfung frisch gestartet. Es trägt ein `[redteam]`-Marker im
+   Kartennamen (`label`) und wird im Session-Panel-Baum per Default ausgeblendet; ein
+   Schalter blendet es wieder ein. Bereits existierende Red-Teams ohne Marker werden über
+   Titel- und Namensvarianten (`Red Team`, `Red-Team`, `redteam`, `rt-*`) sowie den
+   Session-Titel erkannt. Damit bleibt auf jeder Ebene nur das eigentliche Team sichtbar,
+   ohne dass Red-Teams den Baum zumüllen.
 
 **Warum:** Ein Red-Team, das durch eine Meldekette läuft, erzeugt Runden ohne Mehrwert und
 stört die Sitzungen. Das direkte Iterieren löst Befunde an der Stelle, an der sie entstanden
