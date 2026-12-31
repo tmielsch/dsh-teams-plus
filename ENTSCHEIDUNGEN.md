@@ -109,6 +109,31 @@ einen Dateipfad. Damit kann eine zweite Ansicht danebentreten, ohne die erste zu
 
 ---
 
+## E6 — Das Red-Team verifiziert Wahrheit eigenständig und bewertet Qualität (2026-12-31)
+
+> „Aussagen ohne Beleg gelten als Recherchehinweis, aber nicht als verwertbare Aussage für einen
+> finalen Bericht. Sämtliche Erkenntnis muss durch das modell selber gewonnen und codifiziert
+> werden. Jedes Red Team muss IMMER auf Plausibilität, Logiklücken und widersprüche aller art
+> prüfen. JEDE Aussage muss in Frage und Zweifel gestellt werden. Dazu kommt, das nicht nur die
+> Wahrheit, sondern auch die QUalität der Aussagen bewertet werden soll. […] Red Team = finale
+> prüfung auf herz und nieren in ALLEN dimensionen. Das muss jedem der red teams spawned klar sein."
+
+Entschieden: Der Rollenvertrag des Red-Teams (`rollen/redteam.md`) und Regel 7b
+(`agents/teams-plus-agents.voll.md`) werden ergänzt: Jede Aussage wird vom Red-Team selbst gegen
+ihre Primärquelle verifiziert; Überlieferungs-Aussagen (Spec-Zitat, Zusammenfassung, Bericht,
+Chatverlauf) sind Recherchehinweise, keine verwertbaren Aussagen. Eine Aussage, die Primärquelle
+oder Messung widerspricht, ist falsch — egal wie maßgeblich ihre Quelle wirkt. Plausibilität,
+Logiklücken und Widersprüche werden immer geprüft; Qualität (Ausdruck, Zugänglichkeit,
+Gliederung, Reihenfolge) wird neben der Wahrheit bewertet. Das Red-Team ist die finale Prüfung in
+allen Dimensionen, kein Schnelltest. Wer ein Red-Team startet, schreibt die Prüfpflicht in seinen
+Auftrag.
+
+Anlass: Ein Red-Team hat eine fehlinterpretierte Aussage, die sich in vermeintliche Specs
+eingeschlichen hatte, als wahr übernommen — „hat er so gesagt also ist wahr" (Meldung des
+Menschen, 2026-12-31).
+
+---
+
 ## Offene Fragen
 
 1. **Wie erreicht `user` eine Handlung technisch?** Der Regelweg oben ist beschrieben, aber nicht
